@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Coupon Management</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" th:href="@{/admin/style/style.css}" />
+
+<style>
+:root {
+	--lz-primary: #1a9cb7;
+	--lz-deep: #6b4bff;
+	--lz-bg: #f7f9fb;
+	--lz-card: #fff;
+	--lz-text: #1f2937;
+	--lz-muted: #6b7280;
+	--lz-border: #e5e7eb
+}
+
+body {
+	background: var(--lz-bg)
+}
+
+.lz-hero {
+	background: linear-gradient(135deg, var(--lz-primary), var(--lz-deep));
+	border-radius: 18px;
+	padding: 18px 20px;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 10px 25px rgba(27, 86, 143, .15)
+}
+
+.lz-hero h3 {
+	margin: 0;
+	font-weight: 700;
+	letter-spacing: .2px
+}
+
+.btn-lz {
+	background: #fff;
+	color: var(--lz-deep);
+	border: 0;
+	border-radius: 999px;
+	padding: .55rem 1rem
+}
+
+.btn-lz:hover {
+	color: #fff;
+	background: #ff5a7d
+}
+
+.lz-card {
+	background: var(--lz-card);
+	border: 1px solid var(--lz-border);
+	border-radius: 16px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+	overflow: hidden
+}
+
+.lz-toolbar {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--lz-border);
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: flex-end;
+	background: linear-gradient(180deg, #fff, #fafbff)
+}
+
+/* same as listproduct */
+.filter-bar {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	width: 100%;
+	box-sizing: border-box
+}
+
+.filter-bar .form-control, .filter-bar .form-select {
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	background: #fff;
+	flex: 1 1 150px;
+	min-width: 150px;
+	font-size: 1rem;
+	max-width: 100%;
+	box-sizing: border-box
+}
+
+.filter-bar .form-control:focus, .filter-bar .form-select:focus {
+	box-shadow: none;
+	border-color: var(--lz-primary)
+}
+
+.filter-bar .btn {
+	min-width: 100px;
+	font-size: 1rem
+}
+
+.product-table thead th {
+	background: #fbfbff;
+	color: #64748b;
+	border-bottom-color: var(--lz-border);
+	font-weight: 600
+}
+
+.product-table tbody td {
+	vertical-align: middle
+}
+
+.badge-status {
+	padding: 6px 14px;
+	border-radius: 999px;
+	font-size: .85rem
+}
+
+.badge-active {
+	background: #d1fae5;
+	color: #059669
+}
+
+.badge-inactive {
+	background: #e5e7eb;
+	color: #6b7280
+}
+
+.action-icons a {
+	font-size: 18px;
+	margin-left: 10px;
+	text-decoration: none
+}
+
+.action-icons .edit {
+	color: #ffc107
+}
+
+.action-icons .delete {
+	color: #dc3545
+}
+
+.action-icons .view {
+	color: #0d6efd
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Hero -->
+				<div class="lz-hero mb-3">
+					<h3 class="mb-0">🎟 Coupon List</h3>
+					<div class="actions">
+						<a class="btn btn-lz" th:href="@{/admin/coupons/create}">➕ Add
+							Coupon</a>
+					</div>
+				</div>
+
+				<!-- Card -->
+				<div class="lz-card">
+
+					<!-- Toolbar -->
+					<div class="lz-toolbar">
+						<form class="filter-bar row g-3 align-items-end" method="get"
+							th:action="@{/admin/coupons/index}">
+
+							<!-- reset page -->
+							<input type="hidden" name="page" value="0" /> <input
+								type="hidden" name="size" th:value="${size}" />
+
+							<!-- keyword -->
+							<div class="col-12 col-md-3">
+								<label class="form-label mb-1">Keyword</label> <input
+									class="form-control" type="search" name="q"
+									placeholder="Search by coupon code" th:value="${q}">
+							</div>
+
+							<!-- status -->
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Status</label> <select
+									class="form-select form-control" name="status">
+									<option value="" th:selected="${status == null}">All</option>
+									<option value="1"
+										th:selected="${status != null and status == 1}">Active</option>
+									<option value="0"
+										th:selected="${status != null and status == 0}">Inactive</option>
+								</select>
+							</div>
+
+							<!-- discount type -->
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Discount Type</label> <select
+									class="form-select form-control" name="discountType">
+									<option value="" th:selected="${discountType == ''}">All</option>
+									<option value="PERCENT"
+										th:selected="${discountType == 'PERCENT'}">PERCENT</option>
+									<option value="AMOUNT"
+										th:selected="${discountType == 'AMOUNT'}">AMOUNT</option>
+								</select>
+							</div>
+
+							<!-- month -->
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Start Month</label> <input
+									class="form-control" type="month" name="month"
+									th:value="${month}">
+							</div>
+
+							<div class="col-12 col-md-1 d-grid">
+								<button class="btn btn-primary" type="submit">Filter</button>
+							</div>
+
+							<div class="col-12 col-md-1 d-grid">
+								<a class="btn btn-outline-primary"
+									th:href="@{/admin/coupons/index(size=${size})}">Reset</a>
+							</div>
+						</form>
+					</div>
+
+					<!-- Table -->
+					<div class="table-responsive px-2 pb-2">
+						<table class="table product-table table-hover table-bordered mb-0">
+							<thead>
+								<tr>
+									<th style="width: 60px">#</th>
+									<th style="min-width: 220px">Code</th>
+									<th style="width: 120px">Type</th>
+									<th style="width: 170px">Discount</th>
+									<th style="width: 160px">Min Order</th>
+									<th style="width: 120px">Usage</th>
+									<th style="width: 220px">Validity</th>
+									<th style="width: 120px">Status</th>
+									<th style="width: 90px" class="text-end">Actions</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr th:if="${#lists.isEmpty(coupons)}">
+									<td colspan="9" class="text-center text-muted py-4">No
+										coupons available.</td>
+								</tr>
+
+								<tr th:each="c, stat : ${coupons}">
+									<td th:text="${stat.index + 1 + page * size}">1</td>
+
+									<td>
+										<div class="fw-semibold" th:text="${c.code}">CODE</div>
+										<div class="text-muted small">
+											ID: <span th:text="${c.couponId}">1</span>
+										</div>
+									</td>
+
+									<td th:text="${c.couponType}">PLATFORM</td>
+
+									<td><span th:if="${c.discountType == 'PERCENT'}"
+										th:text="${c.discountValue + '%'}"></span> <span
+										th:if="${c.discountType == 'AMOUNT'}"
+										th:text="${#numbers.formatDecimal(c.discountValue, 0, 'COMMA', 0, 'POINT')} + '₫'"></span>
+
+										<div class="text-muted small" th:if="${c.maxDiscount != null}">
+											Max: <span
+												th:text="${#numbers.formatDecimal(c.maxDiscount, 0, 'COMMA', 0, 'POINT')} + '₫'"></span>
+										</div></td>
+
+									<td
+										th:text="${#numbers.formatDecimal(c.minOrderAmount, 0, 'COMMA', 0, 'POINT')} + '₫'"></td>
+
+									<td th:text="${c.usedCount + '/' + c.usageLimit}">0/10</td>
+
+									<td
+										th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' → ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')}"></td>
+
+									<td><span
+										th:classappend="${c.status == 1} ? 'badge-status badge-active' : 'badge-status badge-inactive'"
+										th:text="${c.status == 1 ? 'Active' : 'Inactive'}"></span></td>
+
+									<td class="text-end action-icons"><a class="edit"
+										th:href="@{'/admin/coupons/' + ${c.couponId} + '/edit'}"
+										title="Edit">✏️</a>
+
+										<form
+											th:action="@{'/admin/coupons/' + ${c.couponId} + '/delete'}"
+											method="post" style="display: inline"
+											onsubmit="return confirm('Delete this coupon?');">
+											<button type="submit"
+												class="btn btn-link p-0 m-0 align-baseline"
+												style="text-decoration: none">
+												<span class="delete" title="Delete">🗑</span>
+											</button>
+										</form></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Summary + Pagination -->
+					<div
+						class="d-flex justify-content-between align-items-center px-3 py-2 border-top">
+						<div class="text-muted small">
+							<span th:if="${total > 0}"
+								th:text="'Showing ' + (${page} * ${size} + 1) + '–' + (${page} * ${size} + ${#lists.size(coupons)}) + ' of ' + ${total} + ' coupons'">
+								Showing 1–10 of 10 coupons </span> <span th:if="${total == 0}">
+								No coupons to display. </span>
+						</div>
+
+						<nav th:if="${total > size}">
+							<ul class="pagination pagination-sm mb-0">
+
+								<li class="page-item"
+									th:classappend="${page == 0} ? ' disabled'"><a
+									class="page-link"
+									th:href="@{/admin/coupons/index(page=${page-1},size=${size},q=${q},status=${status},discountType=${discountType},month=${month})}">
+										« </a></li>
+
+								<li class="page-item"
+									th:each="i : ${#numbers.sequence(0, (total - 1) / size)}"
+									th:classappend="${i == page} ? ' active'"><a
+									class="page-link" th:text="${i + 1}"
+									th:href="@{/admin/coupons/index(page=${i},size=${size},q=${q},status=${status},discountType=${discountType},month=${month})}">
+										1 </a></li>
+
+								<li class="page-item"
+									th:classappend="${(page + 1) * size >= total} ? ' disabled'">
+									<a class="page-link"
+									th:href="@{/admin/coupons/index(page=${page+1},size=${size},q=${q},status=${status},discountType=${discountType},month=${month})}">
+										» </a>
+								</li>
+
+							</ul>
+						</nav>
+					</div>
+
+				</div>
+				<!-- /.lz-card -->
+
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+        // auto submit like your old one
+        (function () {
+            const form = document.querySelector('form[action*="/admin/coupons/index"]');
+            if (!form) return;
+
+            const els = form.querySelectorAll('select[name="status"], select[name="discountType"], input[name="month"]');
+            els.forEach(el => el.addEventListener('change', () => form.submit()));
+        })();
+    </script>
+	</div>
+
+</body>
+</html>

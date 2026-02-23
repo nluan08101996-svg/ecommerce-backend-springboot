@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Product Details</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<th:block th:if="${_csrf != null}">
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<meta name="_csrf_parameter" th:content="${_csrf.parameterName}" />
+</th:block>
+
+<style>
+#productGallery img {
+	display: block;
+}
+
+.btn-del-photo {
+	line-height: 1;
+	padding: 2px 6px;
+}
+
+.position-relative .btn-del-photo, .position-relative .btn-remove-preview
+	{
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	z-index: 5;
+}
+
+.btn-del-photo, .btn-remove-preview {
+	background: #dc3545 !important;
+	color: #fff !important;
+	border: 0 !important;
+	opacity: .95;
+}
+
+.btn-del-photo:hover, .btn-remove-preview:hover {
+	opacity: 1;
+}
+
+.position-relative {
+	overflow: hidden;
+	border-radius: .375rem;
+}
+
+.fs-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	border: 1px solid #e9ecef;
+	border-radius: 999px;
+	padding: .25rem .6rem;
+	font-size: .875rem;
+	background: #f8f9fa;
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- PAGE HEADER -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0" th:text="${product.productName}">Product
+							Name</h3>
+						<small class="text-muted"> Product ID: <span
+							th:text="${product.productId}">#</span>
+						</small>
+
+						<!-- Hidden for scripts to get id -->
+						<input type="hidden" id="productIdHidden"
+							th:value="${product.productId}">
+					</div>
+
+					<div class="d-flex gap-2">
+						<!-- ✅ NEW: Edit name & main image -->
+						<button type="button" class="btn btn-primary"
+							data-bs-toggle="modal" data-bs-target="#editBaseProductModal"
+							data-toggle="modal" data-target="#editBaseProductModal">
+							✏️ Edit name & main image</button>
+
+						<!-- ✅ NEW: Delete product -->
+						<button type="button" class="btn btn-danger js-delete-product"
+							th:if="${readOnly != true}"
+							th:attr="data-id=${product.productId}">🗑️ Delete
+							product</button>
+
+						<a class="btn btn-light border" th:href="@{/admin/product/}">←
+							Back</a>
+					</div>
+				</div>
+
+				<div class="row g-3">
+					<!-- Left column: image + info + gallery -->
+					<div class="col-md-4">
+						<img
+							th:src="${#strings.isEmpty(product.image) ? '/images/no-image.png' : '/uploads/' + product.image}"
+							alt="Product image" class="img-fluid rounded border" />
+
+						<div class="mt-2">
+							<div>
+								<b>Category:</b> <span th:text="${product.categoryName}">Category</span>
+							</div>
+							<div>
+								<b>Shop:</b> <span th:text="${product.shopName}">Shop</span>
+							</div>
+							<div>
+								<b>Status:</b> <span
+									th:text="${product.status == 1 ? 'Visible' : 'Hidden'}">Visible</span>
+							</div>
+							<div>
+								<b>Created at:</b> <span
+									th:text="${#temporals.format(product.createdAt, 'dd/MM/yyyy HH:mm')}">--</span>
+							</div>
+						</div>
+
+						<!-- ✅ NEW: Toggle description -->
+						<div class="mt-3">
+							<button class="btn btn-sm btn-outline-secondary w-100"
+								type="button" data-bs-toggle="collapse"
+								data-bs-target="#productDescCollapse" data-toggle="collapse"
+								data-target="#productDescCollapse" aria-expanded="false"
+								aria-controls="productDescCollapse">📄 Show description
+							</button>
+
+							<div class="collapse mt-2" id="productDescCollapse">
+								<div class="border rounded p-2 bg-white">
+									<div th:if="${#strings.isEmpty(product.description)}"
+										class="text-muted small">No description yet.</div>
+
+									<div th:if="${!#strings.isEmpty(product.description)}"
+										class="small" style="white-space: pre-wrap;"
+										th:text="${product.description}">Description...</div>
+								</div>
+							</div>
+						</div>
+
+						<hr class="my-3">
+
+						<!-- PHOTO GALLERY -->
+						<div
+							class="d-flex align-items-center justify-content-between mb-2">
+							<b>Images</b>
+							<div>
+								<button type="button" id="btnAddPhotos"
+									class="btn btn-sm btn-primary">+ Add images</button>
+								<input type="file" id="photoInput" class="d-none"
+									accept="image/*" multiple>
+							</div>
+						</div>
+
+						<div id="productGallery" class="row g-2">
+							<div th:each="img : ${productImages}"
+								class="col-4 col-sm-3 col-md-4">
+								<div class="position-relative border rounded overflow-hidden">
+									<img th:src="@{/uploads/{f}(f=${img.url})}" alt="photo"
+										class="w-100" style="height: 100px; object-fit: cover;">
+									<button type="button"
+										class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 btn-del-photo"
+										th:attr="data-id=${img.id}" title="Delete image">
+										&times;</button>
+								</div>
+							</div>
+
+							<div th:if="${#lists.isEmpty(productImages)}" class="col-12">
+								<div class="text-muted small">No images yet</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right column -->
+					<div class="col-md-8">
+
+						<!-- FLASH SALE -->
+						<div class="card border-0 shadow-sm mb-3"
+							th:if="${flashSaleItems != null and !#lists.isEmpty(flashSaleItems.?[status == 1])}">
+							<div
+								class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+								<b>Flash Sale</b>
+								<div>
+									<button class="btn btn-sm btn-outline-danger" id="btnCancelFs">❌
+										Remove from Flash Sale</button>
+								</div>
+							</div>
+
+							<div class="card-body">
+								<div th:if="${currentFlashSale != null}">
+									<div class="mb-2">
+										<span class="fs-pill">ID: <b
+											th:text="${currentFlashSale.flashSaleId}">1</b>
+										</span> <span class="fs-pill">Name: <b
+											th:text="${currentFlashSale.name}">Flash Sale</b>
+										</span> <span class="fs-pill">Start: <b
+											th:text="${#temporals.format(currentFlashSale.startDate,'dd/MM/yyyy HH:mm')}">--</b>
+										</span> <span class="fs-pill">End: <b
+											th:text="${#temporals.format(currentFlashSale.endDate,'dd/MM/yyyy HH:mm')}">--</b>
+										</span>
+									</div>
+
+									<div class="table-responsive">
+										<table class="table table-sm align-middle">
+											<thead>
+												<tr>
+													<th style="width: 120px">FS Item ID</th>
+													<th>Product ID</th>
+													<th style="width: 140px" class="text-end">Quantity</th>
+													<th style="width: 160px" class="text-end">% Off</th>
+													<th style="width: 160px" class="text-end">Total sold</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr th:each="it : ${flashSaleItems.?[status == 1]}">
+													<td th:text="${it.flashSaleItemId}">#</td>
+													<td th:text="${it.productId}">PID</td>
+													<td class="text-end" th:text="${it.quantity}">0</td>
+													<td class="text-end" th:text="${it.percern}">0</td>
+													<td class="text-end" th:text="${it.totalAmount}">0</td>
+												</tr>
+											</tbody>
+										</table>
+									</div>
+
+								</div>
+							</div>
+						</div>
+
+						<div class="card border-0 shadow-sm mb-3"
+							th:if="${flashSaleItems == null or #lists.isEmpty(flashSaleItems.?[status == 1])}">
+							<div
+								class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+								<b>Flash Sale</b>
+								<div>
+									<button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+										data-bs-target="#attachFsModal" data-toggle="modal"
+										data-target="#attachFsModal">⚡ Add to Flash Sale</button>
+								</div>
+							</div>
+
+							<div class="card-body">
+								<div class="text-muted">This product is not in Flash Sale
+									yet (no ACTIVE item with status=1). Click “⚡ Add to Flash Sale”
+									to attach quickly.</div>
+							</div>
+						</div>
+
+						<!-- OPTIONS -->
+						<div class="card border-0 shadow-sm mb-3">
+							<div
+								class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+								<b>Options</b> <a class="btn btn-sm btn-primary"
+									th:href="@{/admin/product/{id}/options/edit(id=${product.productId})}">
+									✏️ Edit options </a>
+							</div>
+
+							<div class="card-body">
+								<div
+									th:if="${productOptionPairs == null or #lists.isEmpty(productOptionPairs)}"
+									class="text-muted">No options</div>
+
+								<div th:if="${productOptionPairs != null}">
+									<div th:each="op : ${productOptionPairs}">
+										<span class="badge bg-light text-dark border me-2 mb-2"
+											th:text="${op.key}">Key</span> <span
+											class="badge bg-primary me-3 mb-2" th:text="${op.value}">Value</span>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- VARIANTS -->
+						<div class="card border-0 shadow-sm">
+							<div
+								class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+								<b>Variants</b> <a class="btn btn-sm btn-outline-primary"
+									th:href="@{/admin/product/{id}/variants/add(id=${product.productId})}">
+									+ Add variants </a>
+							</div>
+
+							<div class="card-body p-0">
+								<div class="table-responsive">
+									<table class="table mb-0">
+										<thead>
+											<tr>
+												<th>Variant name</th>
+												<th>SKU</th>
+												<th>Price</th>
+												<th>Stock</th>
+												<th>Sold</th>
+												<!-- ✅ NEW -->
+												<th>Status</th>
+												<th class="text-end" style="width: 160px">Actions</th>
+											</tr>
+										</thead>
+
+
+										<tbody>
+											<tr th:each="v : ${variants}"
+												th:attr="
+        data-name=${v.variantName},
+        data-sku=${v.sku},
+        data-price=${v.price},
+        data-stock=${v.stockQuantity},
+        data-status=${v.status}
+      ">
+												<td th:text="${v.variantName}">Name</td>
+												<td th:text="${v.sku}">SKU</td>
+												<td th:text="${v.price}">0</td>
+												<td th:text="${v.stockQuantity}">0</td>
+
+												<!-- Sold: nếu DTO có sold -->
+												<td th:text="${v.sold != null ? v.sold : 0}">0</td>
+
+												<td th:text="${v.status ? 'Active' : 'Inactive'}">Active</td>
+
+												<td class="text-end">
+													<button type="button"
+														class="btn btn-sm btn-outline-primary js-edit-variant"
+														th:attr="data-variant-id=${v.variantId}">Edit</button>
+
+													<button type="button"
+														class="btn btn-sm btn-outline-danger js-del-variant"
+														th:attr="data-variant-id=${v.variantId}">Delete</button>
+												</td>
+											</tr>
+
+											<tr th:if="${variants == null or #lists.isEmpty(variants)}">
+												<td colspan="7" class="text-center text-muted">No
+													variants yet</td>
+											</tr>
+										</tbody>
+
+									</table>
+
+								</div>
+							</div>
+						</div>
+
+						<!-- ===================== MODALS ===================== -->
+
+						<!-- ✅ Modal: Edit Base Product (name + main image) -->
+						<div class="modal fade" id="editBaseProductModal" tabindex="-1"
+							aria-hidden="true">
+							<div class="modal-dialog modal-dialog-centered"
+								style="max-width: 560px">
+								<div class="modal-content">
+									<div class="modal-header">
+										<h5 class="modal-title">Edit product name & main image</h5>
+										<button type="button" class="btn-close"
+											data-bs-dismiss="modal" aria-label="Close"></button>
+									</div>
+
+									<form id="editBaseProductForm"
+										th:action="@{/admin/product/{id}/update-basic(id=${product.productId})}"
+										method="post" enctype="multipart/form-data">
+										<input type="hidden" th:if="${_csrf != null}"
+											th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+										<div class="modal-body">
+											<div id="ebp-alert" class="alert alert-danger d-none"></div>
+
+											<div class="mb-2">
+												<label class="form-label">Product name</label> <input
+													id="ebp-name" class="form-control" type="text"
+													name="productName" th:value="${product.productName}"
+													required>
+											</div>
+
+											<div class="mb-2">
+												<label class="form-label">Current main image</label>
+												<div class="border rounded p-2 bg-light">
+													<img class="img-fluid rounded"
+														style="max-height: 180px; object-fit: contain;"
+														th:src="${#strings.isEmpty(product.image) ? '/images/no-image.png' : '/uploads/' + product.image}"
+														alt="Main image">
+													<div class="small text-muted mt-2">
+														File: <span
+															th:text="${#strings.isEmpty(product.image) ? 'no-image.png' : product.image}">---</span>
+													</div>
+												</div>
+											</div>
+
+											<div class="mb-2">
+												<label class="form-label">Change main image
+													(optional)</label> <input class="form-control" type="file"
+													name="mainImageFile" accept="image/*"> <small
+													class="text-muted">If you don’t select a file, the
+													current image will be kept.</small>
+											</div>
+										</div>
+
+										<div class="modal-footer">
+											<button type="button" class="btn btn-light"
+												data-bs-dismiss="modal">Cancel</button>
+											<button type="submit" class="btn btn-primary">Save
+												changes</button>
+										</div>
+									</form>
+
+								</div>
+							</div>
+						</div>
+
+						<!-- ✅ Modal: Delete Product -->
+						<div class="modal fade" id="deleteProductModal" tabindex="-1"
+							aria-hidden="true">
+							<div class="modal-dialog modal-dialog-centered"
+								style="max-width: 520px">
+								<div class="modal-content">
+									<div class="modal-header">
+										<h5 class="modal-title">Delete product</h5>
+										<button type="button" class="btn-close"
+											data-bs-dismiss="modal" aria-label="Close"></button>
+									</div>
+
+									<div class="modal-body">
+										<div id="dp-alert" class="alert alert-danger d-none"></div>
+
+										<p class="mb-2">
+											Are you sure you want to delete this product: <b
+												th:text="${product.productName}">Product Name</b> ?
+										</p>
+										<div class="text-muted small">This action cannot be
+											undone.</div>
+									</div>
+
+									<div class="modal-footer">
+										<button type="button" class="btn btn-light"
+											data-bs-dismiss="modal">Cancel</button>
+										<button type="button" class="btn btn-danger"
+											id="btnConfirmDeleteProduct">Delete</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Modal: Add Photos -->
+						<div class="modal fade" id="addPhotosModal" tabindex="-1"
+							aria-labelledby="addPhotosLabel" aria-hidden="true">
+							<div class="modal-dialog modal-dialog-scrollable modal-md">
+								<div class="modal-content"
+									style="max-width: 600px; margin: auto;">
+									<div class="modal-header">
+										<h5 class="modal-title" id="addPhotosLabel">Add product
+											images</h5>
+										<button type="button" class="btn-close"
+											data-bs-dismiss="modal" aria-label="Close"></button>
+									</div>
+
+									<div class="modal-body">
+										<div class="mb-2">
+											<input type="file" id="modalPhotoInput" accept="image/*"
+												multiple class="form-control"> <small
+												class="text-muted">You can select multiple images at
+												once.</small>
+										</div>
+
+										<div id="previewWrap" class="row g-2">
+											<!-- JS renders preview -->
+										</div>
+									</div>
+
+									<div class="modal-footer">
+										<div class="me-auto small text-muted" id="uploadStatus"></div>
+										<button type="button" class="btn btn-light"
+											data-bs-dismiss="modal">Cancel</button>
+										<button type="button" class="btn btn-primary"
+											id="btnConfirmUpload" disabled>Confirm upload</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Modal: Edit Variant -->
+						<div class="modal fade" id="editVariantModal" tabindex="-1"
+							aria-hidden="true">
+							<div class="modal-dialog modal-dialog-centered"
+								style="max-width: 520px">
+								<div class="modal-content">
+									<div class="modal-header">
+										<h5 class="modal-title">Edit variant</h5>
+										<button type="button" class="btn-close"
+											data-bs-dismiss="modal" aria-label="Close"></button>
+									</div>
+
+									<div class="modal-body">
+										<div id="ev-alert" class="alert alert-danger d-none"></div>
+										<input type="hidden" id="ev-variantId">
+
+										<div class="mb-2">
+											<label class="form-label">Variant name</label> <input
+												type="text" class="form-control" id="ev-name">
+										</div>
+
+										<div class="mb-2">
+											<label class="form-label">SKU</label> <input type="text"
+												class="form-control" id="ev-sku">
+										</div>
+
+										<div class="row g-2">
+											<div class="col-6">
+												<label class="form-label">Price</label> <input type="number"
+													min="0" class="form-control" id="ev-price">
+											</div>
+											<div class="col-6">
+												<label class="form-label">Stock</label> <input type="number"
+													min="0" class="form-control" id="ev-stock">
+											</div>
+										</div>
+
+										<div class="mt-2">
+											<label class="form-label">Status</label> <select
+												class="form-select" id="ev-status">
+												<option value="true">Active</option>
+												<option value="false">Inactive</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="modal-footer">
+										<button class="btn btn-light" data-bs-dismiss="modal">Close</button>
+										<button class="btn btn-primary" id="btnSaveVariant">Save</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Modal: Attach Flash Sale -->
+						<div class="modal fade" id="attachFsModal" tabindex="-1"
+							aria-labelledby="attachFsLabel" aria-hidden="true" role="dialog">
+							<div class="modal-dialog modal-dialog-centered" role="document"
+								style="max-width: 520px">
+								<div class="modal-content">
+									<div class="modal-header">
+										<div>
+											<h5 class="modal-title" id="attachFsLabel">Attach
+												product to Flash Sale</h5>
+											<small class="text-muted d-block" id="fsm-fsRangeTop"></small>
+										</div>
+
+										<button type="button" class="btn-close d-inline-block"
+											data-bs-dismiss="modal" aria-label="Close"></button>
+										<button type="button" class="close d-none"
+											data-dismiss="modal" aria-label="Close">
+											<span aria-hidden="true">&times;</span>
+										</button>
+									</div>
+
+									<div class="modal-body">
+										<input type="hidden" id="fsm-productId"
+											th:value="${product.productId}"> <input type="hidden"
+											id="fsm-shopId"
+											th:value="${product.shopId != null ? product.shopId : session.shopId}">
+
+										<div class="form-group mb-3">
+											<label class="form-label">Shop Flash Sale</label> <select
+												id="fsm-flashSaleId" class="form-control form-select">
+												<option value="">-- select flash sale --</option>
+											</select> <small class="text-muted d-block mt-1" id="fsm-range"
+												style="min-height: 1rem;"></small> <small
+												class="text-muted d-block mt-1" id="fsm-fsRange"
+												style="min-height: 1rem;"></small>
+										</div>
+
+										<div class="form-row row g-2">
+											<div class="form-group col-12 col-md-6">
+												<label class="form-label">Quantity</label> <input
+													type="number" min="0" class="form-control"
+													id="fsm-quantity" placeholder="e.g., 10">
+											</div>
+											<div class="form-group col-12 col-md-6">
+												<label class="form-label">% off (0–99)</label> <input
+													type="number" min="0" max="99" class="form-control"
+													id="fsm-percent" placeholder="e.g., 15">
+											</div>
+										</div>
+
+										<div id="fsm-alert" class="alert alert-danger mt-2 d-none"></div>
+									</div>
+
+									<div class="modal-footer">
+										<button class="btn btn-light" data-bs-dismiss="modal"
+											data-dismiss="modal">Close</button>
+										<button class="btn btn-primary" id="fsm-attach-btn">Attach
+											to Flash Sale</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+					<!-- /col-md-8 -->
+				</div>
+				<!-- /row -->
+
+			</div>
+			<!-- /.container-fluid -->
+		</div>
+		<!-- /.content-wrapper -->
+	</div>
+
+	<!-- SCRIPT -->
+	<div layout:fragment="scripts">
+		<script th:src="@{/admin/script/productDetailScript.js}"></script>
+		<script src="/path/bootstrap.bundle.min.js"></script>
+	</div>
+</body>
+</html>

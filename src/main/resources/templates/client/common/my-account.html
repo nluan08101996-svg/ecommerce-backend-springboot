@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title layout:fragment="title">My Account</title>
+<link rel="stylesheet" th:href="@{/client/style/my-account.css}" />
+</head>
+<body>
+	<div layout:fragment="content">
+
+		<!-- bread crumb section start -->
+		<nav class="breadcrumb-section breadcrumb-bg1">
+			<div class="container">
+				<div class="row">
+					<div class="col-12">
+						<h2 class="bread-crumb-title">My Account</h2>
+						<ol
+							class="breadcrumb bg-transparent m-0 p-0 justify-content-center align-items-center">
+							<li class="breadcrumb-item"><a href="index.html">Home</a></li>
+							<li class="breadcrumb-item active" aria-current="page">My
+								Account</li>
+						</ol>
+					</div>
+				</div>
+			</div>
+		</nav>
+		<!-- bread crumb section end -->
+
+		<div class="my-account section-padding-bottom">
+			<div class="container">
+				<div class="row mb-n5">
+					<div class="col-12">
+						<h3 class="title text-capitalize mb-5 pb-4">My Account</h3>
+					</div>
+
+					<!-- Tab menu -->
+					<div class="col-lg-3 col-12 mb-5">
+						<div class="myaccount-tab-menu nav" role="tablist">
+							<a href="#dashboad" data-bs-toggle="tab"><i
+								class="fa fa-tachometer"></i> Dashboard</a> <a href="#orders"
+								data-bs-toggle="tab"><i class="fa fa-cart-arrow-down"></i>
+								Orders</a> <a href="#download" data-bs-toggle="tab"><i
+								class="fa fa-download"></i> Change Password</a> 
+								 <a
+								href="#address-edit" data-bs-toggle="tab"><i
+								class="fa fa-map-marker"></i> Address</a> <a href="#account-info"
+								data-bs-toggle="tab" class="active"><i class="fa fa-user"></i>
+								Account Details</a> <a th:href="@{/logout}"><i
+								class="fa fa-sign-out"></i> Logout</a>
+						</div>
+					</div>
+
+					<!-- Tab content -->
+					<div class="col-lg-9 col-12 mb-5">
+						<div th:if="${success}" class="alert alert-success"
+							th:text="${success}"></div>
+						<div th:if="${error}" class="alert alert-danger"
+							th:text="${error}"></div>
+
+						<div class="tab-content" id="myaccountContent">
+
+							<!-- Dashboard -->
+							<div class="tab-pane fade" id="dashboad" role="tabpanel">
+								<div class="myaccount-content">
+									<h3>Dashboard</h3>
+									<div class="welcome mb-20">
+										<p>
+											Hello, <strong th:text="${me.fullName}">User</strong>
+										</p>
+									</div>
+									<p class="mb-0">From your account dashboard you can view
+										your recent orders, manage addresses, and edit password &
+										details.</p>
+								</div>
+							</div>
+
+							<!-- Orders & Refunds -->
+							<div class="tab-pane fade" id="orders" role="tabpanel">
+								<div class="myaccount-content">
+									<h3>My Purchases</h3>
+
+									<!-- Tabs trạng thái chính -->
+									<ul class="nav nav-tabs mb-3" id="orderStatusTabs"
+										role="tablist">
+										<li class="nav-item">
+											<button class="nav-link active" id="all-tab"
+												data-bs-toggle="tab" data-bs-target="#all" type="button"
+												role="tab">All</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="unpaid-tab" data-bs-toggle="tab"
+												data-bs-target="#unpaid" type="button" role="tab">To Pay</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="pending-tab"
+												data-bs-toggle="tab" data-bs-target="#pending" type="button"
+												role="tab">Pending</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="shipping-tab"
+												data-bs-toggle="tab" data-bs-target="#shipping"
+												type="button" role="tab">Shipping</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="completed-tab"
+												data-bs-toggle="tab" data-bs-target="#completed"
+												type="button" role="tab">Completed</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="cancelled-tab"
+												data-bs-toggle="tab" data-bs-target="#cancelled"
+												type="button" role="tab">Cancelled</button>
+										</li>
+										<li class="nav-item">
+											<button class="nav-link" id="refunds-tab"
+												data-bs-toggle="tab" data-bs-target="#refunds" type="button"
+												role="tab">Refund & Return</button>
+										</li>
+									</ul>
+
+									<div class="tab-content"
+										style="height: 600px; overflow-y: auto;">
+										<!-- Orders tabs -->
+										<div class="tab-pane fade show active orderTab" id="all"
+											data-status="ALL" data-page="0"></div>
+										<div class="tab-pane fade orderTab" id="unpaid"
+											data-status="UNPAID" data-page="0"></div>
+										<div class="tab-pane fade orderTab" id="pending"
+											data-status="PENDING" data-page="0"></div>
+										<div class="tab-pane fade orderTab" id="shipping"
+											data-status="SHIPPING" data-page="0"></div>
+										<div class="tab-pane fade orderTab" id="completed"
+											data-status="COMPLETED" data-page="0"></div>
+										<div class="tab-pane fade orderTab" id="cancelled"
+											data-status="CANCELLED" data-page="0"></div>
+
+										<div class="tab-pane fade orderTab" id="refunds"
+											role="tabpanel" data-status="REFUND" data-page="0">
+											<div id="refundListContainer"
+												style="height: 500px; overflow-y: auto;">
+												<!-- Dữ liệu refund sẽ được load vào đây -->
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Password change -->
+							<div class="tab-pane fade" id="download" role="tabpanel">
+								<div class="myaccount-content">
+									<div class="account-details-form">
+										<div class="col-12 mb-5">
+											<h3>Change Password</h3>
+										</div>
+
+										<form th:action="@{/account/password}" method="post"
+											th:object="${pwdForm}">
+											<div class="col-12 mb-5">
+												<input id="current-pwd" placeholder="Current Password"
+													type="password" th:field="*{currentPassword}">
+												<div class="text-danger small"
+													th:if="${#fields.hasErrors('currentPassword')}"
+													th:errors="*{currentPassword}"></div>
+											</div>
+
+											<div class="col-12 mb-5">
+												<input id="new-pwd" placeholder="New Password"
+													type="password" th:field="*{newPassword}">
+												<div class="text-danger small"
+													th:if="${#fields.hasErrors('newPassword')}"
+													th:errors="*{newPassword}"></div>
+											</div>
+
+											<div class="col-12 mb-5">
+												<input id="confirm-pwd" placeholder="Confirm Password"
+													type="password" th:field="*{confirmPassword}">
+												<div class="text-danger small"
+													th:if="${#fields.hasErrors('confirmPassword')}"
+													th:errors="*{confirmPassword}"></div>
+											</div>
+
+											<div class="col-12">
+												<button class="btn btn-dark" type="submit">Save
+													Changes</button>
+											</div>
+										</form>
+									</div>
+								</div>
+							</div>
+
+							<!-- Payment method -->
+							<div class="tab-pane fade" id="payment-method" role="tabpanel">
+								<div class="myaccount-content">
+									<h3>Payment Method</h3>
+									<p class="saved-message">You can't save your payment method
+										yet.</p>
+								</div>
+							</div>
+
+							<!-- Address -->
+							<div class="tab-pane fade" id="address-edit" role="tabpanel">
+								<div class="myaccount-content">
+									<div class="account-details-form">
+										<div
+											class="d-flex justify-content-between align-items-center mb-4">
+											<h3 class="mb-0">My Addresses</h3>
+											<button class="btn btn-dark" data-bs-toggle="modal"
+												data-bs-target="#addAddressModal">+ Add New Address</button>
+										</div>
+
+										<!-- Address list -->
+										<div class="row g-3">
+											<div class="col-12" th:each="addr : ${addresses}"
+												th:if="${addresses != null}">
+												<div class="border rounded p-3 bg-light">
+													<div class="fw-semibold mb-2" th:text="${me.fullName}">Nguyen
+														Van A</div>
+													<div th:text="${addr.street}"></div>
+													<div>
+														<span th:text="${addr.wardName}"></span>, <span
+															th:text="${addr.districtName}"></span>, <span
+															th:text="${addr.provinceName}"></span>
+													</div>
+													<div class="text-muted" th:text="'Phone: ' + ${addr.phone}">
+														Phone: 0901234567</div>
+
+													<div class="mt-3 d-flex gap-2">
+														<!-- Edit -->
+														<button type="button" class="btn btn-sm btn-outline-dark"
+															th:data-id="${addr.id}" onclick="editAddress(this)"
+															name="id">Edit</button>
+
+														<!-- Delete -->
+														<form th:action="@{/account/address/delete}" method="post"
+															class="d-inline">
+															<input type="hidden" name="id" th:value="${addr.id}" />
+															<button type="submit"
+																class="btn btn-sm btn-outline-danger"
+																onclick="return confirm('Delete this address?')">Delete</button>
+														</form>
+
+														<!-- Set Default -->
+														<form th:if="${!addr.isDefault}"
+															th:action="@{/account/address/default}" method="post"
+															class="d-inline">
+															<input type="hidden" name="id" th:value="${addr.id}" />
+															<button type="submit"
+																class="btn btn-sm btn-outline-success">Set as
+																Default</button>
+														</form>
+
+														<!-- Badge Default -->
+														<span class="badge bg-success" th:if="${addr.isDefault}">Default</span>
+													</div>
+												</div>
+											</div>
+
+											<!-- Nếu chưa có địa chỉ -->
+											<div class="col-12" th:if="${#lists.isEmpty(addresses)}">
+												<div class="alert alert-info">No address saved yet.</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Account details -->
+							<div class="tab-pane fade active show" id="account-info"
+								role="tabpanel">
+								<div class="myaccount-content">
+									<div class="account-details-form">
+										<div class="row">
+
+											<!-- LEFT: PROFILE -->
+											<div class="col-md-7 mb-5">
+												<form th:action="@{/account/profile}" method="post"
+													th:object="${profileForm}">
+													<div class="col-12 mb-3">
+														<label class="form-label">Full Name</label> <input
+															id="full-name" placeholder="Full Name" type="text"
+															class="form-control" th:field="*{fullName}">
+														<div class="text-danger small"
+															th:if="${#fields.hasErrors('fullName')}"
+															th:errors="*{fullName}"></div>
+													</div>
+
+													<div class="col-12 mb-3">
+														<label class="form-label">Phone Number</label> <input
+															id="phone" placeholder="Phone Number" type="text"
+															class="form-control" th:field="*{phoneNumber}">
+														<div class="text-danger small"
+															th:if="${#fields.hasErrors('phoneNumber')}"
+															th:errors="*{phoneNumber}"></div>
+													</div>
+
+													<div class="col-12 mb-3">
+														<label class="form-label">Email Address</label> <input
+															id="email" type="email" class="form-control"
+															th:value="${me.email}" readonly> <small
+															class="text-muted">Email cannot be changed.</small>
+													</div>
+
+													<div class="col-12">
+														<button class="btn btn-dark" type="submit">Save
+															Changes</button>
+													</div>
+												</form>
+											</div>
+
+											<!-- RIGHT: AVATAR -->
+											<div class="col-md-5 mb-5 d-flex justify-content-center">
+												<div class="position-relative"
+													style="width: 300px; height: 350px;">
+													<img
+														th:src="${me.image != null ?  '/uploads/profile/' + me.image : '/uploads/images/noimage.png'}"
+														alt="Profile Image" class="img-fluid rounded"
+														style="width: 100%; height: 100%; object-fit: cover; display: block;">
+
+													<!-- Nút X (xoá) -->
+													<form th:action="@{/account/avatar/delete}" method="post"
+														id="deleteAvatarForm" class="d-none"></form>
+													<button type="button" title="Delete image"
+														class="btn btn-dark btn-sm position-absolute top-0 end-0 rounded-circle shadow"
+														style="width: 40px; height: 40px; margin: 6px;"
+														th:if="${me.image != null and !#strings.isEmpty(me.image)}"
+														onclick="if(confirm('Delete current image?')) document.getElementById('deleteAvatarForm').submit();">
+														X</button>
+
+													<!-- Nút Update -->
+													<form th:action="@{/account/avatar}" method="post"
+														enctype="multipart/form-data" id="avatarUploadForm"
+														class="d-none">
+														<input type="file" name="avatar" id="avatarInput"
+															accept="image/*">
+													</form>
+													<button type="button" title="Change image"
+														class="btn btn-dark position-absolute bottom-0 start-0 shadow"
+														style="width: 120px; height: 40px; margin: 8px;"
+														onclick="document.getElementById('avatarInput').click();">
+														Update</button>
+												</div>
+											</div>
+
+											<script>
+												document
+														.addEventListener(
+																'DOMContentLoaded',
+																function() {
+																	const input = document
+																			.getElementById('avatarInput');
+																	if (!input)
+																		return;
+
+																	input
+																			.addEventListener(
+																					'change',
+																					function() {
+																						if (!this.files
+																								|| !this.files[0])
+																							return;
+																						const max = 10 * 1024 * 1024;
+																						if (this.files[0].size > max) {
+																							alert('Image exceeds 10MB. Please choose a smaller one.');
+																							this.value = '';
+																							return;
+																						}
+																						document
+																								.getElementById(
+																										'avatarUploadForm')
+																								.submit();
+																					});
+																});
+											</script>
+
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- End Account details -->
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Add Address Modal -->
+		<div class="modal fade" id="addAddressModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<form id="addressForm" th:action="@{/account/address}"
+						method="post">
+						<div class="modal-header">
+							<h5 class="modal-title">Add New Address</h5>
+							<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+						</div>
+
+						<div class="modal-body">
+							<div class="mb-3">
+								<label for="phoneAddr" class="form-label">Phone</label> <input
+									id="phoneAddr" name="phone" type="text" class="form-control"
+									required>
+							</div>
+							<div class="mb-3">
+								<label for="street" class="form-label">Street / Detail</label> <input
+									id="street" name="street" type="text" class="form-control"
+									placeholder="e.g. 123 Nguyen Trai, block A" required>
+							</div>
+
+							<div class="row">
+								<div class="col-md-4 mb-3">
+									<label for="provinceKho" class="form-label">Province/City</label>
+									<select id="provinceKho" name="provinceId" class="form-select"
+										required>
+										<option value="">-- Select Province/City --</option>
+									</select>
+								</div>
+								<div class="col-md-4 mb-3">
+									<label for="districtKho" class="form-label">District</label> <select
+										id="districtKho" name="districtId" class="form-select"
+										disabled required>
+										<option value="">-- Select District --</option>
+									</select>
+								</div>
+								<div class="col-md-4 mb-3">
+									<label for="wardKho" class="form-label">Ward/Commune</label> <select
+										id="wardKho" name="wardCode" class="form-select" disabled
+										required>
+										<option value="">-- Select Ward/Commune --</option>
+									</select>
+								</div>
+							</div>
+
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" name="default"
+									id="setDefault"> <label class="form-check-label"
+									for="setDefault">Set as default</label>
+							</div>
+						</div>
+
+						<div class="modal-footer">
+							<input type="hidden" id="addressesHidden" name="addressesJson">
+							<input type="hidden" id="addressId" name="addressId">
+							<button type="button" class="btn btn-outline-secondary"
+								data-bs-dismiss="modal">Cancel</button>
+							<button type="button" id="saveAddressBtn" class="btn btn-dark">Save
+								Address</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		<!-- Modal Review -->
+		<div class="modal fade" id="reviewModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-xl modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Đánh giá sản phẩm</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Close"></button>
+					</div>
+
+					<!-- 👇 Nội dung trang Review sẽ được load vào đây -->
+					<div class="modal-body p-0">
+						<div id="reviewModalContent">
+							<div class="text-center py-4">Loading...</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Refund Modal -->
+		<div class="modal fade" id="refundModal" tabindex="-1"
+			aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered modal-lg">
+				<div class="modal-content">
+
+					<div class="modal-header">
+						<h5 class="modal-title">Request a refund</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Close"></button>
+					</div>
+
+					<div class="modal-body">
+						<form id="refundForm">
+							<input type="hidden" name="orderId">
+
+							<!-- Order code -->
+							<div class="mb-3">
+								<label class="form-label">Order code</label> <input type="text"
+									class="form-control" name="orderCode" readonly>
+							</div>
+
+							<!-- Product list -->
+							<div class="mb-3">
+								<label class="form-label">Select the product you want to
+									refund</label>
+
+								<ul id="refundItemsList" class="list-group">
+
+									<!-- JS will append li here -->
+
+								</ul>
+
+							</div>
+
+							<!-- Reason for refund -->
+
+							<div class="mb-3">
+
+								<label class="form-label">Reason for refund</label>
+
+								<textarea class="form-control" name="reason" rows="3"
+									placeholder="Enter reason..."></textarea>
+
+								<div id="errorReason" class="text-danger small"></div>
+
+							</div>
+
+							<!-- Upload image/video -->
+
+							<div class="mb-3">
+
+								<label class="form-label">Attach image/video (maximum 4)</label>
+
+								<div id="mediaContainer" class="d-flex gap-2 flex-wrap"></div>
+
+								<div id="errorFiles" class="text-danger small"></div>
+
+							</div>
+
+						</form>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary"
+							data-bs-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-danger" id="btnSubmitRefund">Submit
+							request</button>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<div layout:fragment="scripts">
+		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+		<script th:src="@{/client/script/my-account.js}"></script>
+		<script th:src="@{/client/assets/js/chat-widget.js}"></script>
+	</div>
+</body>
+</html>

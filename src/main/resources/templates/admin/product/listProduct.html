@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Product Management</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" th:href="@{/admin/style/style.css}" />
+
+<style>
+/* ===================== MODAL LAYERING ===================== */
+.modal-backdrop {
+	z-index: 1990 !important;
+}
+
+.modal {
+	z-index: 2000 !important;
+}
+
+/* ===================== FALLBACK (BS5-LIKE) ===================== */
+.ms-1 {
+	margin-left: .25rem !important;
+}
+
+.ms-2 {
+	margin-left: .5rem !important;
+}
+
+.gap-2 {
+	gap: .5rem;
+}
+
+/* ===================== DELETE PERMANENT CHIP ===================== */
+.delete-permanent {
+	display: inline-block;
+	margin-left: .5rem;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dc3545;
+	color: #fff !important;
+	font-size: 12px;
+	text-decoration: none;
+	border: 1px solid rgba(255, 255, 255, .2)
+}
+
+.delete-permanent:hover {
+	opacity: .92;
+}
+
+/* ===================== THEME ===================== */
+:root {
+	--lz-primary: #1a9cb7;
+	--lz-deep: #6b4bff;
+	--lz-bg: #f7f9fb;
+	--lz-card: #fff;
+	--lz-text: #1f2937;
+	--lz-muted: #6b7280;
+	--lz-border: #e5e7eb;
+}
+
+body {
+	background: var(--lz-bg);
+}
+
+/* ===================== HERO ===================== */
+.lz-hero {
+	background: linear-gradient(135deg, var(--lz-primary), var(--lz-deep));
+	border-radius: 18px;
+	padding: 18px 20px;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 10px 25px rgba(27, 86, 143, .15)
+}
+
+.lz-hero h3 {
+	margin: 0;
+	font-weight: 700;
+	letter-spacing: .2px;
+}
+
+.btn-lz {
+	background: #fff;
+	color: var(--lz-deep);
+	border: 0;
+	border-radius: 999px;
+	padding: .55rem 1rem;
+}
+
+.btn-lz:hover {
+	color: #fff;
+	background: #ff5a7d;
+}
+
+/* ===================== CARD ===================== */
+.lz-card {
+	background: var(--lz-card);
+	border: 1px solid var(--lz-border);
+	border-radius: 16px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+	overflow: hidden;
+}
+
+.lz-toolbar {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--lz-border);
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: flex-end;
+	background: linear-gradient(180deg, #fff, #fafbff);
+}
+
+/* ===================== FILTER BAR ===================== */
+.filter-bar {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* ✅ FIX TRÀN CHỮ: “Chọn shop / Sàn” (cột admin) */
+.filter-bar .col-12.col-md-2 {
+	min-width: 220px;
+}
+
+.filter-bar .col-12.col-md-2 .d-flex {
+	width: 100%;
+	flex-wrap: wrap;
+}
+
+.filter-bar .col-12.col-md-2 .btn {
+	width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	line-height: 1.2;
+	padding: .6rem .75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem;
+}
+
+.filter-bar .form-control, .filter-bar .form-select {
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	background: #fff;
+	flex: 1 1 150px;
+	min-width: 150px;
+	font-size: 1rem;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.filter-bar .form-control:focus, .filter-bar .form-select:focus {
+	box-shadow: none;
+	border-color: var(--lz-primary);
+}
+
+.filter-bar .btn {
+	min-width: 100px;
+	font-size: 1rem;
+}
+
+/* ===================== TABLE ===================== */
+.product-table thead th {
+	background: #fbfbff;
+	color: #64748b;
+	border-bottom-color: var(--lz-border);
+	font-weight: 600;
+}
+
+.product-table tbody td {
+	vertical-align: middle;
+}
+
+/* ===================== ACTION ICON COLORS ===================== */
+.action-icons .view {
+	color: #0d6efd;
+}
+
+.action-icons .edit {
+	color: #ffc107;
+}
+
+.action-icons .delete {
+	color: #dc3545;
+}
+
+/* ===================== SHOP CHIP ===================== */
+.shop-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	border: 1px solid #dbeafe;
+	background: #eff6ff;
+	color: #1d4ed8;
+	font-size: 13px;
+	white-space: nowrap;
+	max-width: 100%;
+}
+
+.shop-chip b {
+	max-width: 220px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	display: inline-block;
+	vertical-align: bottom;
+}
+
+.shop-chip .x {
+	cursor: pointer;
+	padding: 0 6px;
+	border-radius: 999px;
+	border: 1px solid #bfdbfe;
+	background: #fff;
+}
+
+/* ===================== THUMB & SKU ===================== */
+.thumb {
+	width: 48px;
+	height: 48px;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+.sku {
+	font-size: 12px;
+	color: #64748b;
+}
+
+/* ==========================================================
+       ✅ FLASH SALE MODAL FIX: to hơn + chống tràn chữ
+       ========================================================== */
+
+/* modal rộng hơn */
+.modal-dialog.fsm-dialog {
+	max-width: 760px !important; /* bạn có thể tăng 820 nếu muốn */
+	width: calc(100% - 24px);
+}
+
+/* header đẹp hơn khi có range dài */
+#flashSalePickModal .modal-title {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	line-height: 1.2;
+}
+
+#fsm-fsRangeTop {
+	font-size: 12px;
+	opacity: .85;
+	word-break: break-word;
+	white-space: normal;
+}
+
+/* select wrapper: tránh overflow */
+.select-ellipsis {
+	width: 100%;
+	max-width: 100%;
+}
+
+/* ✅ quan trọng: option wrap */
+#fsm-flashSaleId {
+	width: 100%;
+	max-width: 100%;
+	white-space: normal; /* allow wrap */
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Nhiều browser vẫn không wrap option; cái này giúp phần lớn trình duyệt */
+#fsm-flashSaleId option {
+	white-space: normal;
+	word-break: break-word;
+	line-height: 1.2;
+	padding: 6px 8px;
+}
+
+/* List dài thì dropdown có scroll (hữu ích trên Chrome) */
+#flashSalePickModal select.form-select {
+	max-height: 280px;
+}
+
+/* Range dưới select: cho xuống dòng + nhìn rõ */
+#fsm-fsRange {
+	margin-top: 8px;
+	padding: 8px 10px;
+	border: 1px dashed #e2e8f0;
+	border-radius: 10px;
+	background: #fbfdff;
+	word-break: break-word;
+	white-space: normal;
+	min-height: 22px;
+}
+
+/* body spacing chút cho “thở” */
+#flashSalePickModal .modal-body {
+	padding: 16px 18px;
+}
+
+#flashSalePickModal .modal-footer {
+	padding: 12px 18px;
+}
+</style>
+</head>
+
+<body>
+
+	<div layout:fragment="content"
+		th:with="
+       roleStr=${session.roles != null ? session.roles.toString().toUpperCase() : ''},
+       IS_SELLER=${roleStr.contains('SELLER') and session.shopId != null and session.shopId != 0},
+       IS_ADMIN=${roleStr.contains('ADMIN') and !IS_SELLER}
+     ">
+
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Hero -->
+				<div class="lz-hero mb-3">
+					<div>
+						<h3 class="mb-0">📦 Product List</h3>
+
+						<div class="small" style="opacity: .9">
+							Managing: <b
+								th:text="${
+                IS_SELLER
+                  ? ((session.shopName != null and !#strings.isEmpty(session.shopName)) ? session.shopName : 'Shop')
+                  : (shopId != null
+                      ? (shopId == 0 ? 'Platform' : (shopName != null ? shopName : 'Shop #' + shopId))
+                      : 'Not selected')
+              }">Not
+								selected</b> <span th:if="${IS_SELLER}"> (ShopID: <span
+								th:text="${session.shopId}">0</span>)
+							</span> <span th:if="${IS_ADMIN and shopId != null}"> (<span
+								th:text="${shopId == 0 ? 'Platform' : ('ShopID: ' + shopId)}">ShopID</span>)
+							</span>
+						</div>
+
+						<div class="small text-warning mt-1"
+							th:if="${errorMessage != null}">
+							<span th:text="${errorMessage}">Error</span>
+						</div>
+					</div>
+
+					<div class="actions">
+						<a class="btn btn-lz" th:if="${IS_SELLER}"
+							th:href="@{/admin/product/create}">➕ Add Product</a> <a
+							class="btn btn-lz"
+							th:if="${IS_ADMIN and shopId != null and shopId == 0}"
+							th:href="@{/admin/product/create}">➕ Add Product (Platform)</a>
+
+						<button class="btn btn-lz" type="button"
+							th:if="${IS_ADMIN and (shopId == null or shopId > 0)}" disabled
+							title="Select 'Platform' to manage platform products, or select a shop to view that shop's products">
+							👁 View only</button>
+					</div>
+				</div>
+
+				<!-- Product Section -->
+				<div class="lz-card">
+					<div class="lz-toolbar">
+						<form id="filterForm" class="filter-bar row g-3 align-items-end"
+							method="get" th:action="@{/admin/product/}">
+							<input type="hidden" name="page" value="1" /> <input
+								type="hidden" name="shopId" id="shopIdHidden"
+								th:value="${shopId}" />
+
+							<!-- PICK SHOP (ADMIN) -->
+							<div class="col-12 col-md-2" th:if="${IS_ADMIN}">
+								<label class="form-label mb-1">Target</label>
+
+								<div class="d-flex gap-2 align-items-center">
+									<button type="button" class="btn btn-outline-primary w-100"
+										data-toggle="modal" data-target="#shopPickModal">🏪
+										Choose Shop / Platform</button>
+								</div>
+
+								<div class="mt-2" th:if="${shopId != null}">
+									<span class="shop-chip"> Filtering: <b
+										th:text="${shopId == 0 ? 'Platform' : (shopName != null ? shopName : ('Shop #' + shopId))}">
+											Platform </b> <span class="x" id="btnClearShop"
+										title="Clear filter">✕</span>
+									</span>
+								</div>
+
+								<div class="mt-2" th:if="${shopId == null}">
+									<span class="text-muted" style="font-size: 13px;">No
+										target selected to view products</span>
+								</div>
+							</div>
+
+							<div class="col-12 col-md-3 input-with-icon">
+								<label class="form-label mb-1">Keyword</label> <input
+									class="form-control" type="search" name="keyword"
+									placeholder="Search by name, SKU, description"
+									th:value="${keyword}">
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Category</label> <select
+									class="form-select" name="categoryId">
+									<option value="">All</option>
+									<option th:each="c : ${categories}" th:value="${c.categoryId}"
+										th:text="${c.categoryName}"
+										th:selected="${categoryId != null and categoryId == c.categoryId}">
+									</option>
+								</select>
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Status</label> <select
+									class="form-select" name="status">
+									<option value=""
+										th:selected="${status == null or status == ''}">All</option>
+									<option value="active" th:selected="${status == 'active'}">Visible</option>
+									<option value="inactive" th:selected="${status == 'inactive'}">Hidden</option>
+								</select>
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Created month</label> <input
+									class="form-control" type="month" name="month"
+									th:value="${month}">
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Min price</label> <input
+									class="form-control" type="number" name="minPrice"
+									placeholder="₫" th:value="${minPrice}">
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Max price</label> <input
+									class="form-control" type="number" name="maxPrice"
+									placeholder="₫" th:value="${maxPrice}">
+							</div>
+
+							<div class="col-12 col-md-1 d-grid">
+								<button class="btn btn-primary" type="submit">Filter</button>
+							</div>
+
+							<div class="col-12 col-md-1 d-grid">
+								<a class="btn btn-outline-primary" th:href="@{/admin/product/}">Reset</a>
+							</div>
+						</form>
+					</div>
+
+					<!-- Table -->
+					<div class="table-responsive px-2 pb-2">
+						<table class="table product-table">
+							<thead>
+								<tr>
+									<th style="width: 48px">#</th>
+									<th style="min-width: 260px">Product</th>
+									<th>Category</th>
+									<th th:if="${IS_ADMIN}">Shop</th>
+									<th style="width: 160px">Posted date</th>
+									<th style="width: 120px">Status</th>
+									<th style="width: 220px">Actions</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr th:if="${products == null or #lists.isEmpty(products)}">
+									<td th:colspan="${IS_ADMIN ? 7 : 6}"
+										class="text-center text-muted py-4"><th:block
+											th:if="${IS_ADMIN and shopId == null}">
+                  Please select <b>Platform</b> or <b>a Shop</b> to view products.
+                </th:block> <th:block th:if="${!(IS_ADMIN and shopId == null)}">
+                  No products found.
+                </th:block></td>
+								</tr>
+
+								<tr th:each="p, st : ${products}">
+									<td th:text="${st.count}">1</td>
+
+									<td>
+										<div class="d-flex align-items-center gap-2">
+											<img class="thumb"
+												th:with="imgUrl=${#strings.isEmpty(p.image)} ? @{/images/no-image.png} : @{/uploads/{f}(f=${p.image})}"
+												th:src="${imgUrl}" alt="thumb" loading="lazy">
+											<div>
+												<a class="link-primary fw-semibold"
+													th:href="@{/admin/product/detail/{id}(id=${p.productId})}"
+													th:text="${p.productName}">Product name</a>
+												<div class="sku">
+													SKU: <span th:text="${p.productId}">SKU</span>
+												</div>
+											</div>
+										</div>
+									</td>
+
+									<td th:text="${p.categoryName}">Category</td>
+
+									<td th:if="${IS_ADMIN}"
+										th:text="${p.shopName != null ? p.shopName : 'Platform'}">Shop</td>
+
+									<td th:text="${#temporals.format(p.createdAt, 'dd/MM/yyyy')}">01/01/2025</td>
+
+									<td><span th:if="${p.status == 1}"
+										class="badge bg-success px-3 py-2">Visible</span> <span
+										th:if="${p.status == 0}" class="badge bg-secondary px-3 py-2">Hidden</span>
+
+										<span
+										th:if="${fsStatusMap != null and fsStatusMap[p.productId] == 1}"
+										class="badge bg-warning text-dark ms-1 px-2 py-1">Flash
+											Sale</span></td>
+
+									<td class="text-end action-icons">
+										<!-- ✅ VIEW: chỉ hiện khi product Visible --> <a class="view"
+										th:if="${p.status == 1}"
+										th:href="@{/admin/product/detail/{id}(id=${p.productId})}"
+										title="View details">👁</a> <!-- ✅ DELETE (SELLER) --> <th:block
+											th:if="${IS_SELLER}">
+											<th:block
+												th:if="${p.shopId != null and p.shopId == session.shopId}">
+
+												<!-- ✅ Soft delete: chỉ hiện khi Visible -->
+												<button type="button" th:if="${p.status == 1}"
+													class="delete ms-2 btn btn-link p-0 js-delete-product"
+													th:attr="data-id=${p.productId}"
+													title="Delete (soft / hide)">🗑</button>
+
+												<!-- ✅ Hard delete: chỉ hiện khi Hidden + pass check -->
+												<a class="delete ms-2"
+													th:if="${p.status == 0 and canHardDeleteMap != null and canHardDeleteMap[p.productId] == true}"
+													th:href="@{/admin/product/{id}/hard-delete(id=${p.productId})}"
+													onclick="return confirm('This product is HIDDEN and has no related data constraints. Are you sure you want to PERMANENTLY DELETE it? This action cannot be undone!')"
+													title="Permanently delete">💥 Permanently delete</a>
+
+											</th:block>
+										</th:block> <!-- ✅ DELETE (ADMIN) --> <th:block th:if="${IS_ADMIN}">
+											<th:block th:if="${shopId != null}">
+
+												<!-- ✅ Soft delete: chỉ hiện khi Visible -->
+												<button type="button" th:if="${p.status == 1}"
+													class="delete ms-2 btn btn-link p-0 js-delete-product"
+													th:attr="data-id=${p.productId}"
+													title="Delete (soft / hide)">🗑</button>
+
+												<!-- ✅ Hard delete: chỉ hiện khi Hidden + pass check -->
+												<a class="delete ms-2"
+													th:if="${p.status == 0 and canHardDeleteMap != null and canHardDeleteMap[p.productId] == true}"
+													th:href="@{/admin/product/{id}/hard-delete(id=${p.productId})}"
+													onclick="return confirm('This product is HIDDEN and has no related data constraints. Are you sure you want to PERMANENTLY DELETE it? This action cannot be undone!')"
+													title="Permanently delete">💥 Permanently delete</a>
+
+											</th:block>
+										</th:block> <!-- ✅ FLASH SALE: chỉ hiện khi Visible --> <th:block
+											th:if="${p.status == 1}"
+											th:with="
+              isSeller=${IS_SELLER},
+              isAdminPlatform=${IS_ADMIN and shopId != null and shopId == 0}
+            ">
+
+											<th:block th:if="${isSeller or isAdminPlatform}">
+
+												<!-- Cancel if currently in FS -->
+												<th:block
+													th:if="${fsStatusMap != null and fsStatusMap[p.productId] == 1}">
+
+													<form th:if="${isSeller}"
+														th:action="@{/admin/product/{id}/flashsale(id=${p.productId})}"
+														method="post" class="js-cancel-fs-form"
+														data-return-url="/admin/product/"
+														style="display: inline-block; margin-left: 6px">
+														<input type="hidden" name="_method" value="delete" /> <input
+															type="hidden" name="onlyActive" value="false" />
+														<button type="submit"
+															class="btn btn-sm btn-outline-secondary">❌
+															Cancel Flash Sale</button>
+													</form>
+
+													<form th:if="${!isSeller}"
+														th:action="@{/admin/product/{id}/flashsale-platform(id=${p.productId})}"
+														method="post" class="js-cancel-fs-form"
+														data-return-url="/admin/product/"
+														style="display: inline-block; margin-left: 6px">
+														<input type="hidden" name="_method" value="delete" /> <input
+															type="hidden" name="onlyActive" value="false" />
+														<button type="submit"
+															class="btn btn-sm btn-outline-secondary">❌
+															Cancel Flash Sale</button>
+													</form>
+
+												</th:block>
+
+												<!-- Attach if not in FS -->
+												<th:block
+													th:unless="${fsStatusMap != null and fsStatusMap[p.productId] == 1}">
+													<button type="button"
+														class="btn btn-sm btn-outline-danger ms-2"
+														data-toggle="modal" data-target="#flashSalePickModal"
+														th:attr="
+                  data-product-id=${p.productId},
+                  data-shop-id=${(isSeller ? session.shopId : 0)},
+                  data-role=${(isSeller ? 'SELLER' : 'ADMIN')}
+                ">
+														⚡ Flash Sale</button>
+												</th:block>
+
+											</th:block>
+
+											<th:block th:if="${!(isSeller or isAdminPlatform)}">
+												<span class="badge bg-light text-dark ms-2"
+													title="View only">Read-only</span>
+											</th:block>
+
+										</th:block>
+
+									</td>
+
+
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- ✅ MODAL: PICK SHOP / PLATFORM (ADMIN) - BS4 -->
+					<div class="modal fade" id="shopPickModal" tabindex="-1"
+						role="dialog" aria-hidden="true" th:if="${IS_ADMIN}">
+						<div class="modal-dialog modal-dialog-centered" role="document"
+							style="max-width: 620px">
+							<div class="modal-content">
+
+								<div class="modal-header">
+									<h5 class="modal-title">🏪 Select a target to view
+										products</h5>
+									<button type="button" class="close" data-dismiss="modal"
+										aria-label="Close">
+										<span aria-hidden="true">&times;</span>
+									</button>
+								</div>
+
+								<div class="modal-body">
+									<div class="mb-2">
+										<input type="text" id="shopSearchInput" class="form-control"
+											placeholder="Search shop by name...">
+									</div>
+
+									<div class="list-group" id="shopList">
+										<button type="button"
+											class="list-group-item list-group-item-action js-pick-shop"
+											data-shop-id="0">
+											<b>Platform</b>
+											<div class="small text-muted">View platform products</div>
+										</button>
+
+										<button type="button"
+											class="list-group-item list-group-item-action js-pick-shop"
+											th:each="s : ${shops}" th:attr="data-shop-id=${s.shopId}"
+											th:data-name="${s.shopName}">
+											<b th:text="${s.shopName}">Shop name</b>
+											<div class="small text-muted">
+												ShopID: <span th:text="${s.shopId}">0</span>
+											</div>
+										</button>
+									</div>
+								</div>
+
+								<div class="modal-footer">
+									<button class="btn btn-light" data-dismiss="modal">Close</button>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<!-- ✅ MODAL: FlashSale - BS4 (WIDER + WRAP TEXT) -->
+					<div class="modal fade" id="flashSalePickModal" tabindex="-1"
+						role="dialog" aria-hidden="true">
+						<div class="modal-dialog modal-dialog-centered fsm-dialog"
+							role="document">
+							<div class="modal-content">
+
+								<div class="modal-header">
+									<h5 class="modal-title">
+										Attach product to Flash Sale <small class="text-muted d-block"
+											id="fsm-fsRangeTop"></small>
+									</h5>
+
+									<button type="button" class="close" data-dismiss="modal"
+										aria-label="Close">
+										<span aria-hidden="true">&times;</span>
+									</button>
+								</div>
+
+								<div class="modal-body">
+									<input type="hidden" id="fsm-productId" value="" /> <input
+										type="hidden" id="fsm-shopId" value="" /> <input
+										type="hidden" id="fsm-role" value="" />
+
+									<div class="mb-3">
+										<label class="form-label">Flash Sale</label>
+										<div class="select-ellipsis">
+											<select id="fsm-flashSaleId" class="form-select">
+												<option value="">-- select flash sale --</option>
+											</select>
+										</div>
+										<small class="text-muted d-block" id="fsm-fsRange"></small>
+									</div>
+
+									<div class="row g-2">
+										<div class="col-6">
+											<label class="form-label">Quantity</label> <input
+												type="number" min="0" class="form-control" id="fsm-quantity"
+												placeholder="E.g.: 10">
+										</div>
+										<div class="col-6">
+											<label class="form-label">% discount (0–99)</label> <input
+												type="number" min="0" max="99" class="form-control"
+												id="fsm-percent" placeholder="E.g.: 15">
+										</div>
+									</div>
+
+									<div id="fsm-alert" class="alert alert-danger mt-2 d-none"></div>
+								</div>
+
+								<div class="modal-footer">
+									<button class="btn btn-light" data-dismiss="modal">Close</button>
+									<button class="btn btn-primary" id="fsm-attach-btn"
+										type="button">Attach to Flash Sale</button>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<!-- Pagination -->
+					<div class="pagination-wrapper mt-3 d-flex justify-content-center">
+						<nav th:if="${totalPages > 1}">
+							<ul class="pagination">
+								<li class="page-item"
+									th:classappend="${currentPage == 1} ? ' disabled'"><a
+									class="page-link"
+									th:href="@{/admin/product/(page=${currentPage - 1},
+                               keyword=${keyword},
+                               shopId=${shopId},
+                               categoryId=${categoryId},
+                               status=${status},
+                               month=${month},
+                               minPrice=${minPrice},
+                               maxPrice=${maxPrice})}">«</a>
+								</li>
+
+								<li th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
+									class="page-item"
+									th:classappend="${pageNum == currentPage} ? ' active'"><a
+									class="page-link" th:text="${pageNum}"
+									th:href="@{/admin/product/(page=${pageNum},
+                               keyword=${keyword},
+                               shopId=${shopId},
+                               categoryId=${categoryId},
+                               status=${status},
+                               month=${month},
+                               minPrice=${minPrice},
+                               maxPrice=${maxPrice})}">1</a>
+								</li>
+
+								<li class="page-item"
+									th:classappend="${currentPage == totalPages} ? ' disabled'">
+									<a class="page-link"
+									th:href="@{/admin/product/(page=${currentPage + 1},
+                               keyword=${keyword},
+                               shopId=${shopId},
+                               categoryId=${categoryId},
+                               status=${status},
+                               month=${month},
+                               minPrice=${minPrice},
+                               maxPrice=${maxPrice})}">»</a>
+								</li>
+							</ul>
+						</nav>
+					</div>
+
+				</div>
+				<!-- /lz-card -->
+
+			</div>
+		</div>
+	</div>
+	<!-- /content fragment -->
+
+
+	<!-- ✅ Scripts fragment -->
+	<div layout:fragment="scripts"
+		th:with="roleStr=${session.roles != null ? session.roles.toString() : ''}">
+
+		<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+
+      var ROLE_STR = /*[[${roleStr}]]*/ '';
+      ROLE_STR = String(ROLE_STR || '').toUpperCase();
+
+      var SESSION_SHOP_ID = /*[[${session.shopId}]]*/ null; // seller shop
+      var FILTER_SHOP_ID  = /*[[${shopId}]]*/ null;         // null | 0 | >0
+
+      var IS_SELLER = ROLE_STR.includes('SELLER')
+        && SESSION_SHOP_ID !== null
+        && SESSION_SHOP_ID !== undefined
+        && String(SESSION_SHOP_ID) !== "0";
+
+      // ADMIN = role ADMIN and not seller shop context
+      var IS_ADMIN  = ROLE_STR.includes('ADMIN') && !IS_SELLER;
+
+      // ✅ Vì UI của bạn chỉ cho ADMIN thao tác FS khi shopId == 0 (Platform)
+      var ADMIN_CAN_FS = (IS_ADMIN && FILTER_SHOP_ID !== null && String(FILTER_SHOP_ID) === "0");
+
+      /* ===================== SHOP MODAL PICK ===================== */
+      (function(){
+        function buildUrlWithParams(shopId){
+          var url = new URL(window.location.href);
+          url.searchParams.set('page', '1');
+          if(shopId === null || shopId === undefined || shopId === ''){
+            url.searchParams.delete('shopId');
+          }else{
+            url.searchParams.set('shopId', String(shopId));
+          }
+          return url.toString();
+        }
+
+        document.addEventListener('click', function(e){
+          var btn = e.target.closest('.js-pick-shop');
+          if(!btn) return;
+          var sid = btn.getAttribute('data-shop-id');
+          window.location.href = buildUrlWithParams(sid);
+        });
+
+        var input = document.getElementById('shopSearchInput');
+        var list  = document.getElementById('shopList');
+        if(input && list){
+          input.addEventListener('input', function(){
+            var q = (input.value || '').toLowerCase().trim();
+            var items = list.querySelectorAll('.js-pick-shop');
+            items.forEach(function(it, idx){
+              if(idx === 0){ it.style.display = ''; return; }
+              var name = (it.getAttribute('data-name') || it.textContent || '').toLowerCase();
+              it.style.display = name.includes(q) ? '' : 'none';
+            });
+          });
+        }
+
+        var btnClear = document.getElementById('btnClearShop');
+        if(btnClear){
+          btnClear.addEventListener('click', function(){
+            window.location.href = buildUrlWithParams('');
+          });
+        }
+      })();
+      /* ===================== DELETE PRODUCT (SOFT) ===================== */
+      (function(){
+        function getCsrfHeaders() {
+          const tokenEl = document.querySelector('meta[name="_csrf"]');
+          const headerEl = document.querySelector('meta[name="_csrf_header"]');
+          if (!tokenEl || !headerEl) return {};
+          return { [headerEl.getAttribute('content')]: tokenEl.getAttribute('content') };
+        }
+
+        document.addEventListener('click', async function (e) {
+            const btn = e.target.closest('.js-delete-product');
+            if (!btn) return;
+
+            const productId = btn.getAttribute('data-id');
+            if (!productId) return;
+
+            const confirmResult = await Swal.fire({
+                title: 'Hide product',
+                text: 'Are you sure you want to hide this product?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, hide it',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true
+            });
+
+            if (!confirmResult.isConfirmed) return;
+
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/admin/product/${encodeURIComponent(productId)}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        ...getCsrfHeaders()
+                    },
+                    credentials: 'same-origin'
+                });
+
+                let data = null;
+                try { data = await res.clone().json(); } catch (_) {}
+
+                if (res.ok && (data?.ok === true || data == null)) {
+                    await Swal.fire({
+                        title: 'Success',
+                        text: 'Product has been hidden successfully.',
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                    window.location.reload();
+                    return;
+                }
+
+                await Swal.fire({
+                    title: 'Failed',
+                    text: data?.message || `Cannot hide product (HTTP ${res.status}).`,
+                    icon: 'error'
+                });
+
+                btn.disabled = false;
+
+            } catch (err) {
+                await Swal.fire({
+                    title: 'Error',
+                    text: 'Network or system error.',
+                    icon: 'error'
+                });
+                btn.disabled = false;
+            }
+        });
+        
+      })();
+
+      /* ===================== CANCEL FLASH SALE ===================== */
+      document.addEventListener('submit', function(e){
+        var form = e.target.closest('form.js-cancel-fs-form');
+        if(!form) return;
+
+        // ADMIN chỉ hủy khi đang platform
+        if (IS_ADMIN && !ADMIN_CAN_FS) { e.preventDefault(); return; }
+
+        e.preventDefault();
+        if(!confirm('Cancel Flash Sale for this product?')) return;
+
+        var action    = form.getAttribute('action');
+        var returnUrl = form.getAttribute('data-return-url') || '/admin/product/';
+
+        var fd = new URLSearchParams();
+        fd.append('_method', 'delete');
+        fd.append('onlyActive', 'false');
+
+        var csrfMeta = document.querySelector('meta[name="_csrf"]');
+        var csrfHead = document.querySelector('meta[name="_csrf_header"]');
+        var headers  = { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' };
+        if (csrfMeta && csrfHead) headers[csrfHead.content] = csrfMeta.content;
+
+        fetch(action, { method:'POST', headers:headers, body:fd.toString(), credentials:'same-origin' })
+          .then(function(){ window.location.href = returnUrl; })
+          .catch(function(){ alert('Connection error. Please try again.'); });
+      });
+
+      /* ===================== MODAL FLASH SALE (BS4) ===================== */
+      (function(){
+        var modalEl = document.getElementById('flashSalePickModal');
+        if(!modalEl) return;
+
+        var selEl   = document.getElementById('fsm-flashSaleId');
+        var alertEl = document.getElementById('fsm-alert');
+
+        function showAlert(msg){
+          alertEl.classList.remove('d-none');
+          alertEl.textContent = msg || '';
+        }
+        function clearAlert(){
+          alertEl.classList.add('d-none');
+          alertEl.textContent = '';
+        }
+
+        function safeInt(v){
+          if(v === null || v === undefined || v === '') return null;
+          var n = parseInt(v, 10);
+          return isNaN(n) ? null : n;
+        }
+
+        // ✅ CHỈ DÙNG 1 ENDPOINT: /seller/flashsale/search
+        // Quy ước:
+        // - Seller: luôn truyền shopId=session.shopId
+        // - Admin platform: KHÔNG truyền shopId để backend trả về FlashSale shopId IS NULL (Platform)
+        // - Admin đang xem shop cụ thể: truyền shopId (>0)
+        function buildFlashSaleSearchUrl(){
+          var url = new URL('/seller/flashsale/search', window.location.origin);
+          url.searchParams.set('page', '1');
+          url.searchParams.set('size', '200');
+
+          if (IS_SELLER) {
+            url.searchParams.set('shopId', String(SESSION_SHOP_ID));
+            return url;
+          }
+
+          // ADMIN:
+          var f = safeInt(FILTER_SHOP_ID);
+          if (f !== null && f > 0) {
+            url.searchParams.set('shopId', String(f));
+          } else {
+            // platform mode => không set shopId
+          }
+          return url;
+        }
+
+        function fillFlashSaleOptions(list){
+          selEl.innerHTML = '<option value="">-- select flash sale --</option>';
+
+          (list || []).forEach(function(fs){
+            var start = fs.startDate ? String(fs.startDate).replace('T',' ') : '';
+            var end   = fs.endDate   ? String(fs.endDate).replace('T',' ')   : '';
+            var text  = (fs.name || ('FlashSale #' + fs.flashSaleId)) + ' — ' + start + ' → ' + end;
+
+            var opt = document.createElement('option');
+            opt.value = fs.flashSaleId;
+            opt.textContent = text;
+            opt.dataset.range = (start + ' → ' + end);
+            selEl.appendChild(opt);
+          });
+
+          if(list && list.length > 0){
+            selEl.selectedIndex = 1;
+            selEl.dispatchEvent(new Event('change'));
+          }
+        }
+
+        function fetchFlashSales(){
+          var url = buildFlashSaleSearchUrl();
+          return fetch(url.toString(), { credentials:'same-origin' })
+            .then(function(r){
+              if(!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(function(data){
+              return (data && data.data) ? data.data : [];
+            });
+        }
+
+        // ✅ BS4 show modal (jQuery)
+        if (window.jQuery) {
+          jQuery('#flashSalePickModal').on('show.bs.modal', function (event) {
+
+            // ADMIN chỉ thao tác khi platform mode
+            if (IS_ADMIN && !ADMIN_CAN_FS) {
+              event.preventDefault();
+              return;
+            }
+
+            var button = event.relatedTarget;
+            if(!button){ event.preventDefault(); return; }
+
+            var productId = button.getAttribute('data-product-id');
+
+            document.getElementById('fsm-productId').value = productId || '';
+            document.getElementById('fsm-shopId').value = (IS_SELLER ? String(SESSION_SHOP_ID) : '0');
+            document.getElementById('fsm-role').value = (IS_ADMIN ? 'ADMIN' : 'SELLER');
+
+            clearAlert();
+            document.getElementById('fsm-fsRange').textContent = '';
+            document.getElementById('fsm-fsRangeTop').textContent = '';
+            document.getElementById('fsm-quantity').value = '';
+            document.getElementById('fsm-percent').value = '';
+
+            selEl.innerHTML = '<option value="">-- select flash sale --</option>';
+
+            fetchFlashSales()
+              .then(function(list){
+                fillFlashSaleOptions(list);
+                if(!list || list.length === 0){
+                  showAlert('No Flash Sale found for this target.');
+                }
+              })
+              .catch(function(){
+                showAlert('Unable to load Flash Sale list.');
+              });
+
+          });
+        }
+
+        selEl.addEventListener('change', function(){
+          var rangeText = (selEl.options[selEl.selectedIndex] && selEl.options[selEl.selectedIndex].dataset)
+            ? (selEl.options[selEl.selectedIndex].dataset.range || '')
+            : '';
+          document.getElementById('fsm-fsRange').textContent = rangeText;
+          document.getElementById('fsm-fsRangeTop').textContent = rangeText;
+        });
+
+        document.getElementById('fsm-attach-btn').addEventListener('click', function(){
+          if (IS_ADMIN && !ADMIN_CAN_FS) return;
+
+          clearAlert();
+
+          var flashSaleId = selEl.value;
+          var productId   = parseInt(document.getElementById('fsm-productId').value, 10);
+
+          var qtyRaw = document.getElementById('fsm-quantity').value;
+          var pctRaw = document.getElementById('fsm-percent').value;
+
+          var quantity = (qtyRaw === '' || qtyRaw === null) ? 0 : parseInt(qtyRaw, 10);
+          var percent  = (pctRaw === '' || pctRaw === null) ? 0 : parseInt(pctRaw, 10);
+
+          if(!flashSaleId){ showAlert('Please select a Flash Sale.'); return; }
+          if(isNaN(quantity) || quantity < 0){ showAlert('Quantity must be ≥ 0.'); return; }
+          if(isNaN(percent) || percent < 0 || percent > 99){ showAlert('Discount percent must be between 0–99.'); return; }
+
+          var csrfMeta = document.querySelector('meta[name="_csrf"]');
+          var csrfHead = document.querySelector('meta[name="_csrf_header"]');
+          var headers  = { 'Content-Type': 'application/json' };
+          if (csrfMeta && csrfHead) headers[csrfHead.content] = csrfMeta.content;
+
+          // ✅ CHỈ DÙNG 1 ENDPOINT: /seller/flashsale/{flashSaleId}/items
+          var attachUrl = '/seller/flashsale/' + flashSaleId + '/items';
+
+          var payload = {
+            productId: productId,
+            quantity: quantity,
+            percern: percent,
+            percent: percent
+          };
+
+          fetch(attachUrl, {
+            method: 'POST',
+            headers: headers,
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          })
+          .then(function(r){
+            return r.json().catch(function(){ return null; });
+          })
+          .then(function(resp){
+            if(!resp || resp.ok !== true){
+              showAlert((resp && resp.message) ? resp.message : 'Unable to attach product to Flash Sale.');
+              return;
+            }
+
+            if (window.jQuery) {
+              jQuery('#flashSalePickModal').modal('hide');
+            }
+
+            setTimeout(function(){ window.location.reload(); }, 200);
+          })
+          .catch(function(){
+            showAlert('Connection error. Please try again.');
+          });
+        });
+
+      })();
+
+    });
+  </script>
+	</div>
+
+</body>
+</html>

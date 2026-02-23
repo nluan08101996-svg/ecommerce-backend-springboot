@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Edit Product Options</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+.opt-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	border: 1px solid #e9ecef;
+	border-radius: 999px;
+	padding: .2rem .6rem;
+	font-size: .8rem;
+	background: #f8f9fa;
+	margin: 0 .25rem .25rem 0;
+}
+
+.opt-row {
+	border-bottom: 1px dashed #e9ecef;
+	padding-bottom: .5rem;
+	margin-bottom: .5rem;
+}
+
+.opt-row:last-child {
+	border-bottom: 0;
+	margin-bottom: 0;
+}
+
+.btn-remove-row {
+	white-space: nowrap;
+}
+
+.badge-readonly {
+	font-size: .75rem;
+}
+</style>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- PAGE HEADER -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0" th:text="${product.productName}">Product
+							Name</h3>
+						<small class="text-muted"> Product ID: <span
+							th:text="${product.productId}">#</span>
+						</small>
+						<div class="mt-1">
+							<span class="badge bg-light text-dark me-1"> Category: <span
+								th:text="${product.categoryName}">Category</span>
+							</span> <span class="badge bg-light text-dark me-1"> Shop: <span
+								th:text="${product.shopName}">Shop</span>
+							</span> <span class="badge bg-light text-dark me-1"
+								th:if="${product.status == 1}"> Visible </span> <span
+								class="badge bg-secondary me-1" th:if="${product.status != 1}">
+								Hidden </span> <span class="badge bg-warning text-dark badge-readonly"
+								th:if="${readOnly}"> View-only mode (mobile) – Editing
+								disabled </span>
+						</div>
+
+						<!-- Hidden fields for script -->
+						<input type="hidden" id="productIdHidden"
+							th:value="${product.productId}"> <input type="hidden"
+							id="readOnlyHidden" th:value="${readOnly}">
+					</div>
+
+					<div class="d-flex gap-2">
+						<a
+							th:href="@{/admin/product/detail/{id}(id=${product.productId})}"
+							class="btn btn-light border"> ← Back to details </a> <a
+							th:href="@{/admin/product/}" class="btn btn-outline-secondary">
+							Product list </a>
+					</div>
+				</div>
+
+				<div class="row g-3">
+					<!-- LEFT COLUMN: CURRENT OPTIONS -->
+					<div class="col-md-4">
+						<div class="card border-0 shadow-sm mb-3">
+							<div class="card-header bg-white border-0">
+								<b>Current options</b>
+							</div>
+							<div class="card-body">
+								<div
+									th:if="${productOptionPairs == null or #lists.isEmpty(productOptionPairs)}"
+									class="text-muted small">This product currently has no
+									options.</div>
+
+								<div
+									th:if="${productOptionPairs != null and !#lists.isEmpty(productOptionPairs)}">
+									<div class="mb-2">
+										<small class="text-muted d-block mb-1"> Key → Value
+											format </small>
+										<div th:each="op : ${productOptionPairs}" class="mb-1">
+											<span class="opt-pill"> <span class="text-muted">Key:</span>
+												<b th:text="${op.key}">Color</b>
+											</span> <span class="opt-pill"> <span class="text-muted">Value:</span>
+												<b th:text="${op.value}">Red / Blue</b>
+											</span>
+										</div>
+									</div>
+									<small class="text-muted"> You can edit the options on
+										the right, then click “Save changes”. </small>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- RIGHT COLUMN: EDIT FORM -->
+					<div class="col-md-8">
+						<div class="card border-0 shadow-sm">
+							<div
+								class="card-header bg-white border-0 d-flex align-items-center justify-content-between">
+								<b>Edit product options</b>
+
+								<div class="d-flex gap-2">
+									<button type="button" class="btn btn-sm btn-outline-secondary"
+										id="btnAddRow">+ Add row</button>
+									<button type="button" class="btn btn-sm btn-primary"
+										id="btnSaveOptions">💾 Save changes</button>
+								</div>
+							</div>
+
+							<div class="card-body">
+								<div class="alert alert-info small">
+									Each row represents a <b>Key</b> – <b>Value</b> pair (for
+									example:
+									<code>Color</code>
+									–
+									<code>Red, Blue</code>
+									). The system will automatically convert this to JSON and store
+									it in the
+									<code>productOption</code>
+									field.
+								</div>
+
+								<div id="alertBox" class="alert d-none" role="alert"></div>
+
+								<!-- INPUT TABLE -->
+								<div id="optionsContainer">
+									<!-- Render from server -->
+									<div
+										th:if="${productOptionPairs != null and !#lists.isEmpty(productOptionPairs)}"
+										th:each="op,iter : ${productOptionPairs}"
+										class="opt-row row g-2 align-items-center">
+										<div class="col-12 col-md-5">
+											<label class="form-label mb-1 small">Key</label> <input
+												type="text" class="form-control form-control-sm opt-key"
+												th:value="${op.key}">
+										</div>
+										<div class="col-12 col-md-5">
+											<label class="form-label mb-1 small">Value</label> <input
+												type="text" class="form-control form-control-sm opt-value"
+												th:value="${op.value}">
+										</div>
+										<div class="col-12 col-md-2 d-flex align-items-end">
+											<button type="button"
+												class="btn btn-sm btn-outline-danger btn-remove-row w-100">
+												✕ Remove</button>
+										</div>
+									</div>
+
+									<!-- EMPTY STATE -->
+									<div
+										th:if="${productOptionPairs == null or #lists.isEmpty(productOptionPairs)}"
+										class="opt-row row g-2 align-items-center">
+										<div class="col-12 col-md-5">
+											<label class="form-label mb-1 small">Key</label> <input
+												type="text" class="form-control form-control-sm opt-key"
+												placeholder="Example: Color">
+										</div>
+										<div class="col-12 col-md-5">
+											<label class="form-label mb-1 small">Value</label> <input
+												type="text" class="form-control form-control-sm opt-value"
+												placeholder="Example: Red, Blue, Yellow">
+										</div>
+										<div class="col-12 col-md-2 d-flex align-items-end">
+											<button type="button"
+												class="btn btn-sm btn-outline-danger btn-remove-row w-100">
+												✕ Remove</button>
+										</div>
+									</div>
+								</div>
+
+								<hr>
+
+								<div class="small text-muted">
+									<b>Note:</b> Rows with an <b>empty Key</b> will be ignored when
+									saving. You can use multiple values for one key
+									(comma-separated).
+								</div>
+							</div>
+						</div>
+					</div>
+					<!-- /col-md-8 -->
+				</div>
+				<!-- /row -->
+
+			</div>
+		</div>
+	</div>
+
+	<!-- SCRIPT -->
+	<div layout:fragment="scripts">
+		<script>
+        (function () {
+            const productId = document.getElementById('productIdHidden')?.value;
+            const readOnlyVal = document.getElementById('readOnlyHidden')?.value;
+            const readOnly = (String(readOnlyVal).toLowerCase() === 'true');
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            const btnAddRow = document.getElementById('btnAddRow');
+            const btnSave = document.getElementById('btnSaveOptions');
+            const alertBox = document.getElementById('alertBox');
+
+            function showAlert(type, msg) {
+                if (!alertBox) return;
+                alertBox.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning', 'alert-info');
+                alertBox.classList.add('alert-' + type);
+                alertBox.innerText = msg || '';
+            }
+
+            function hideAlert() {
+                if (!alertBox) return;
+                alertBox.classList.add('d-none');
+                alertBox.innerText = '';
+            }
+
+            function createRow(keyValue = {key: '', value: ''}) {
+                const row = document.createElement('div');
+                row.className = 'opt-row row g-2 align-items-center';
+                row.innerHTML = `
+                    <div class="col-12 col-md-5">
+                        <label class="form-label mb-1 small">Key</label>
+                        <input type="text"
+                               class="form-control form-control-sm opt-key"
+                               placeholder="Example: Color"
+                               value="${keyValue.key || ''}">
+                    </div>
+                    <div class="col-12 col-md-5">
+                        <label class="form-label mb-1 small">Value</label>
+                        <input type="text"
+                               class="form-control form-control-sm opt-value"
+                               placeholder="Example: Red, Blue, Yellow"
+                               value="${keyValue.value || ''}">
+                    </div>
+                    <div class="col-12 col-md-2 d-flex align-items-end">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-remove-row w-100">
+                            ✕ Remove
+                        </button>
+                    </div>
+                `;
+                return row;
+            }
+
+            function attachRowEvents(wrapper) {
+                if (!wrapper) return;
+                wrapper.querySelectorAll('.btn-remove-row').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const row = this.closest('.opt-row');
+                        if (row && optionsContainer.children.length > 1) {
+                            row.remove();
+                        } else if (row) {
+                            const keyInput = row.querySelector('.opt-key');
+                            const valInput = row.querySelector('.opt-value');
+                            if (keyInput) keyInput.value = '';
+                            if (valInput) valInput.value = '';
+                        }
+                    });
+                });
+            }
+
+            function collectOptions() {
+                const rows = optionsContainer.querySelectorAll('.opt-row');
+                const obj = {};
+                rows.forEach(row => {
+                    const key = row.querySelector('.opt-key')?.value?.trim();
+                    const value = row.querySelector('.opt-value')?.value?.trim();
+                    if (key) {
+                        obj[key] = value || '';
+                    }
+                });
+                return obj;
+            }
+
+            async function saveOptions() {
+                hideAlert();
+                if (!productId) {
+                    showAlert('danger', 'Product ID not found.');
+                    return;
+                }
+
+                const opts = collectOptions();
+                if (Object.keys(opts).length === 0) {
+                    if (!confirm('You are about to remove all options. Continue?')) {
+                        return;
+                    }
+                }
+
+                const payload = {
+                    productOption: JSON.stringify(opts)
+                };
+
+                try {
+                    btnSave.disabled = true;
+                    btnSave.innerText = 'Saving...';
+
+                    const resp = await fetch(`/admin/product/${productId}/options`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const data = await resp.json();
+
+                    if (data && data.ok) {
+                        showAlert('success', data.message || 'Options saved successfully.');
+                    } else {
+                        showAlert('danger', (data && data.message) || 'Failed to save options.');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    showAlert('danger', 'An error occurred while calling the API. Please try again.');
+                } finally {
+                    btnSave.disabled = false;
+                    btnSave.innerText = '💾 Save changes';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                attachRowEvents(optionsContainer);
+
+                if (btnAddRow) {
+                    btnAddRow.addEventListener('click', function () {
+                        const row = createRow();
+                        optionsContainer.appendChild(row);
+                        attachRowEvents(row);
+                    });
+                }
+
+                if (btnSave) {
+                    btnSave.addEventListener('click', function () {
+                        saveOptions();
+                    });
+                }
+
+                if (readOnly) {
+                    optionsContainer.querySelectorAll('input').forEach(inp => {
+                        inp.readOnly = true;
+                    });
+                    if (btnAddRow) btnAddRow.disabled = true;
+                    if (btnSave) btnSave.disabled = true;
+                    showAlert('warning', 'You are using the mobile interface: view-only mode. Editing is disabled.');
+                }
+            });
+        })();
+    </script>
+	</div>
+</body>
+</html>

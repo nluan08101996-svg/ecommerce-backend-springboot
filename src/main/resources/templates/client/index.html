@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<style>
+/* Category: vuông 120x120, canh giữa nội dung */
+.img-square-120 {
+	width: 120px;
+	height: 120px;
+	object-fit: contain; /* đổi thành cover nếu muốn cắt tràn */
+	background: #fff;
+	display: block;
+}
+
+/* Product: đồng bộ chiều cao (responsive một chút) */
+.product-thumb img {
+	width: 100%;
+	height: 220px; /* chiều cao cố định để các thẻ bằng nhau */
+	object-fit: contain; /* đổi thành cover nếu muốn khoe đầy khung */
+	background: #fff;
+	display: block;
+}
+
+@media ( min-width : 992px) {
+	.product-thumb img {
+		height: 260px;
+	}
+}
+/* when only 1 item, keep it compact & centered */
+.product-onsale-list .swiper-wrapper {
+	justify-content: center;
+}
+
+.product-onsale-list .swiper-slide {
+	max-width: 320px; /* bạn chỉnh 280-360 tuỳ ý */
+}
+</style>
+
+<title layout:fragment="title">Home</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<!-- main content start -->
+
+		<!-- Hero Slider Start -->
+		<section class="hero-section">
+			<div class="hero-slider">
+				<div class="swiper-container">
+					<div class="swiper-wrapper">
+						<!-- swiper-slide start -->
+						<div class="hero-slide-item slider-height1 swiper-slide slide-bg1">
+							<div class="container">
+								<div class="row">
+									<div class="col-12">
+										<div class="hero-slide-content">
+											<p class="text text-white animated">new collection</p>
+											<br>
+											<h2 class="title text-dark delay1 animated">New arrivals
+												just dropped!</h2>
+											<br />
+											<h2 class="title text-dark delay2 animated">Be the first
+												to own them.</h2>
+											<br /> <a href="shop-grid-3-column.html"
+												class="btn animated btn-outline-dark">Shop Now</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- swiper-slide end-->
+
+						<!-- swiper-slide start -->
+						<div class="hero-slide-item slider-height1 swiper-slide slide-bg2">
+							<div class="container">
+								<div class="row">
+									<div class="col-12">
+										<div class="hero-slide-content">
+											<p class="text text-white animated">our new design</p>
+											<br>
+											<h2 class="title text-dark delay1 animated">Happiness
+												comes in a box</h2>
+											<br />
+											<h2 class="title text-dark delay2 animated">filled with
+												toys!</h2>
+											<br /> <a href="shop-grid-3-column.html"
+												class="btn animated btn-outline-dark">Shop Now</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- swiper-slide end-->
+
+						<!-- swiper-slide start -->
+						<div class="hero-slide-item slider-height1 swiper-slide slide-bg3">
+							<div class="container">
+								<div class="row">
+									<div class="col-12">
+										<div class="hero-slide-content">
+											<p class="text text-white animated">our new design</p>
+											<br>
+											<h2 class="title text-white delay1 animated">Why wait?</h2>
+											<br />
+											<h2 class="title text-white delay2 animated">Level up
+												your setup now.</h2>
+											<br /> <a href="shop-grid-3-column.html"
+												class="btn animated btn-outline-dark text-white">Shop
+												Now</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- swiper-slide end-->
+
+						<!-- swiper-slide start -->
+						<div class="hero-slide-item slider-height1 swiper-slide slide-bg4">
+							<div class="container">
+								<div class="row">
+									<div class="col-12">
+										<div class="hero-slide-content">
+											<p class="text text-white animated">our new design</p>
+											<br>
+											<h2 class="title text-dark delay1 animated">Cook with
+												style</h2>
+											<br />
+											<h2 class="title text-dark delay2 animated">serve with
+												love.</h2>
+											<br /> <a href="shop-grid-3-column.html"
+												class="btn animated btn-outline-dark">Shop Now</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- swiper-slide end-->
+					</div>
+				</div>
+
+				<!-- Add Pagination -->
+				<div class="swiper-pagination"></div>
+				<!-- swiper navigation -->
+				<div class="d-none d-lg-block">
+					<div class="swiper-button-prev">
+						<i class="ion-chevron-left"></i>
+					</div>
+					<div class="swiper-button-next">
+						<i class="ion-chevron-right"></i>
+					</div>
+				</div>
+			</div>
+		</section>
+		<!-- Hero Slider End -->
+
+		<!-- shop events start -->
+		<div class="brand-section bg-light py-4">
+			<div class="container">
+
+				<style>
+.event-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px;
+}
+
+@media ( max-width : 991px) {
+	.event-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media ( max-width : 575px) {
+	.event-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.event-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 16px;
+	padding: 16px;
+	text-decoration: none;
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	box-shadow: 0 8px 18px rgba(15, 23, 42, .06);
+	transition: transform .12s ease, box-shadow .12s ease;
+	height: 100%;
+}
+
+.event-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 12px 26px rgba(15, 23, 42, .10);
+}
+
+.event-card img {
+	width: 92px;
+	height: 72px;
+	object-fit: contain;
+	flex: 0 0 auto;
+}
+
+.event-card .title {
+	margin: 0;
+	font-weight: 800;
+	color: #111827;
+	font-size: 1rem;
+	line-height: 1.2;
+}
+
+.event-card .desc {
+	margin: 6px 0 0;
+	color: #6b7280;
+	font-size: .9rem;
+}
+</style>
+
+				<div class="event-grid">
+
+					<a class="event-card" href="/coupons"> <img
+						th:src="@{/client/assets/images/events/1.png}" alt="Coupon Codes">
+						<div>
+							<p class="title">Coupon Codes</p>
+							<p class="desc">Collect platform / freeship / shop vouchers</p>
+						</div>
+					</a> <a class="event-card" href="/flashsales"> <img
+						th:src="@{/client/assets/images/events/3.png}" alt="Hot Deals">
+						<div>
+							<p class="title">Hot Deals</p>
+							<p class="desc">Flash sale & limited-time discounts</p>
+						</div>
+					</a> <a class="event-card" href="/client/category/1"> <img
+						th:src="@{/client/assets/images/events/7.png}" alt="Categories">
+						<div>
+							<p class="title">Categories</p>
+							<p class="desc">Browse products by categories</p>
+						</div>
+					</a>
+
+				</div>
+			</div>
+		</div>
+		<!-- shop events end -->
+
+		<!-- Categories -->
+		<div class="d-flex flex-wrap justify-content-center gap-4">
+			<div th:each="c : ${rootCategories}"
+				th:with="
+         file=${c.image == null ? '' : #strings.trim(c.image)},
+         srcRaw=${#strings.isEmpty(file) ? '/images/no-image.png'
+                 : (#strings.startsWith(file,'http') ? file
+                    : (#strings.startsWith(file,'/uploads/') ? file
+                       : (#strings.startsWith(file,'category/')
+                          ? '/uploads/' + file
+                          : '/uploads/category/' + file)))}
+       "
+				class="text-center" style="width: 120px;">
+				<a th:href="@{/client/category/{id}(id=${c.categoryId})}"> <img
+					th:src="@{${srcRaw}}" alt="Category" loading="lazy"
+					style="width: 120px; height: 120px; object-fit: contain;"
+					onerror="this.onerror=null;this.src='/images/no-image.png';" />
+					<p class="mt-1 fw-semibold text-dark" th:text="${c.categoryName}">Category
+						Name</p>
+				</a>
+			</div>
+		</div>
+
+		<section class="product-tab-section section-padding-bottom mt-5">
+			<div class="container">
+				<div class="row">
+
+					<div class="col-12">
+						<ul class="nav nav-pills product-tab-nav" id="pills-tab"
+							role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link active" id="pills-onsale-tab"
+									data-bs-toggle="pill" data-bs-target="#pills-onsale"
+									type="button" role="tab" aria-controls="pills-onsale"
+									aria-selected="true">On Sale</button>
+							</li>
+						</ul>
+					</div>
+
+					<div class="col-12">
+						<div class="tab-content" id="pills-tabContent">
+
+							<!-- ✅ On Sale (FlashSale only) -->
+							<div class="tab-pane fade show active" id="pills-onsale"
+								role="tabpanel" aria-labelledby="pills-onsale-tab">
+
+								<div
+									class="product-onsale-list swiper-arrow arrow-position-center">
+									<!-- ✅ Swiper riêng cho OnSale -->
+									<div class="swiper-container swiper-onsale"
+										th:attr="data-count=${#lists.size(onSale)}">
+
+										<div class="swiper-wrapper">
+
+											<!-- ✅ Render đúng list onSale -->
+											<div class="swiper-slide" th:each="p : ${onSale}"
+												th:if="${flashSaleMap != null and flashSaleMap[p.productId] != null}">
+
+												<div class="product-list">
+													<div class="product-card">
+
+														<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+															class="product-thumb"> <img
+															th:src="${#strings.isEmpty(p.image) ? '/images/no-image.png' : '/uploads/' + p.image}"
+															alt="product" loading="lazy"
+															onerror="this.onerror=null;this.src='/images/no-image.png';" />
+														</a>
+
+														<div class="product-content">
+															<h4>
+																<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+																	class="product-title" th:text="${p.productName}">Product
+																	name</a>
+															</h4>
+
+															<div class="mb-1">
+																<span class="badge bg-danger"> Flash Sale <span
+																	th:if="${flashSaleMap[p.productId].percern != null}">
+																		-<span th:text="${flashSaleMap[p.productId].percern}">0</span>%
+																</span>
+																</span>
+
+																<div class="fs-countdown mt-1 small"
+																	th:attr="data-start=${#temporals.format(flashSaleMap[p.productId].startDate,'yyyy-MM-dd''T''HH:mm:ss')},
+                  data-end=${#temporals.format(flashSaleMap[p.productId].endDate,'yyyy-MM-dd''T''HH:mm:ss')}">
+																	<span class="state fw-semibold text-danger">—</span> <span
+																		class="clock ms-1 text-danger">--:--:--</span>
+																</div>
+															</div>
+
+															<div class="product-group">
+																<h5 class="product-price">
+																	<span class="new-price"
+																		th:text="${priceMap[p.productId] != null ? '₫' + #numbers.formatDecimal(priceMap[p.productId], 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
+
+																	<del class="text-muted small ms-2"
+																		th:if="${flashSaleMap[p.productId].basePrice != null}"
+																		th:text="${'₫' + #numbers.formatDecimal(flashSaleMap[p.productId].basePrice, 0, 'COMMA', 0, 'POINT')}">₫0</del>
+																</h5>
+
+																<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+																	class="product-btn">View</a>
+														</div>
+														</div>
+
+														<ul class="actions actions-verticale">
+															<li class="action whish-list"><a
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																	<i class="ion-ios-heart-outline"></i>
+															</a></li>
+															<li class="action quick-view"><a
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																	<i class="ion-ios-eye-outline"></i>
+															</a></li>
+															<li class="action compare"><a
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																	<i class="ion-android-sync"></i>
+															</a></li>
+														</ul>
+
+													</div>
+												</div>
+
+											</div>
+										</div>
+									</div>
+
+									<!-- Nav riêng cho OnSale -->
+									<div class="swiper-button-prev onsale-prev"></div>
+									<div class="swiper-button-next onsale-next"></div>
+								</div>
+
+								<div class="text-center mt-3" th:if="${isLoggedIn == false}">
+									<div class="alert alert-info d-inline-block mb-0">
+										You are viewing a limited list. <a
+											th:href="@{/login(redirect='/home')}" class="fw-semibold">Login
+											to see more</a>.
+									</div>
+								</div>
+
+							</div>
+							<!-- ✅ End On Sale -->
+
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</section>
+
+		<!-- Today's Suggestions (giữ nguyên như bạn) -->
+		<div class="featured-product-section section-padding-bottom">
+			<div class="container">
+				<div class="row">
+					<div class="col-12">
+						<section class="section-title text-center">
+							<h3 class="title">Today's Suggestions</h3>
+						</section>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-md-3 col-sm-6 mb-4" th:each="p : ${suggestions}">
+												<div class="product-list">
+													<div class="product-card">
+														<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+															class="product-thumb"> <img
+															th:src="${#strings.isEmpty(p.image) ? '/images/no-image.png' : '/uploads/' + p.image}"
+															alt="product">
+														</a>
+
+														<div class="product-content">
+															<h4>
+																<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+											class="product-title" th:text="${p.productName}">Product</a>
+									</h4>
+
+									<div
+										th:if="${flashSaleMap != null and flashSaleMap[p.productId] != null}"
+										class="mb-1">
+										<span class="badge bg-danger"> Flash Sale <span
+											th:if="${flashSaleMap[p.productId].percern != null}">
+												-<span th:text="${flashSaleMap[p.productId].percern}">0</span>%
+										</span>
+										</span>
+
+										<div class="fs-countdown mt-1 small"
+											th:attr="data-start=${#temporals.format(flashSaleMap[p.productId].startDate,'yyyy-MM-dd''T''HH:mm:ss')},
+												data-end=${#temporals.format(flashSaleMap[p.productId].endDate,'yyyy-MM-dd''T''HH:mm:ss')}">
+											<span class="state fw-semibold text-danger">—</span> <span
+												class="clock ms-1 text-danger">--:--:--</span>
+										</div>
+									</div>
+
+									<div class="product-group">
+										<h5 class="product-price">
+											<span class="new-price"
+												th:text="${priceMap[p.productId] != null ? '₫' + #numbers.formatDecimal(priceMap[p.productId], 0, 'COMMA', 0, 'POINT') : '—'}">—</span>
+											<del class="text-muted small ms-2"
+												th:if="${flashSaleMap != null and flashSaleMap[p.productId] != null and flashSaleMap[p.productId].basePrice != null}"
+												th:text="${'₫' + #numbers.formatDecimal(flashSaleMap[p.productId].basePrice, 0, 'COMMA', 0, 'POINT')}">₫0</del>
+										</h5>
+
+										<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+											class="product-btn">View</a>
+									</div>
+									</div>
+
+								<ul class="actions actions-verticale">
+									<li class="action whish-list"><a
+										th:href="@{/productdetails/{id}(id=${p.productId})}"><i
+											class="ion-ios-heart-outline"></i></a></li>
+									<li class="action quick-view"><a
+										th:href="@{/productdetails/{id}(id=${p.productId})}"><i
+											class="ion-ios-eye-outline"></i></a></li>
+									<li class="action compare"><a
+										th:href="@{/productdetails/{id}(id=${p.productId})}"><i
+											class="ion-android-sync"></i></a></li>
+								</ul>
+
+							</div>
+						</div>
+					</div>
+
+					<div class="col-12" th:if="${isLoggedIn == false}">
+						<div class="text-center mt-2 mb-4">
+							<div class="alert alert-info d-inline-block mb-0">
+								Showing up to 9 products. <a
+									th:href="@{/login(redirect='/home')}" class="fw-semibold">Login
+									to see more</a>.
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+	<div layout:fragment="scripts">
+
+		<!-- Countdown giữ nguyên -->
+		<script>
+(function() {
+  const nodes = document.querySelectorAll('.fs-countdown');
+  if (!nodes.length) return;
+
+  const parseDT = (s) => s ? new Date(s) : null;
+
+  const fmtRemain = (ms) => {
+    if (ms < 0) ms = 0;
+    const sec = Math.floor(ms / 1000);
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return (d > 0 ? (d + 'd ') : '') + [pad(h), pad(m), pad(s)].join(':');
+  };
+
+  const endUI = (root) => {
+    const state = root.querySelector('.state');
+    const clock = root.querySelector('.clock');
+    if (state) {
+      state.textContent = 'Ended';
+      state.classList.remove('text-danger');
+      state.classList.add('text-muted');
+    }
+    if (clock) {
+      clock.textContent = '';
+      clock.classList.remove('text-danger');
+    }
+    const badge = root.parentElement && root.parentElement.querySelector('.badge');
+    if (badge) {
+      badge.classList.remove('bg-danger','bg-warning');
+      badge.classList.add('bg-secondary');
+      badge.textContent = 'Ended';
+    }
+  };
+
+  const updateOne = (root) => {
+    const start = parseDT(root.getAttribute('data-start'));
+    const end   = parseDT(root.getAttribute('data-end'));
+    if (!start || !end) { endUI(root); return false; }
+
+    const now   = new Date();
+    const state = root.querySelector('.state');
+    const clock = root.querySelector('.clock');
+    const badge = root.parentElement && root.parentElement.querySelector('.badge');
+
+    if (now < start) {
+      if (state) state.textContent = 'Starts in:';
+      if (clock) clock.textContent = fmtRemain(start - now);
+      if (badge) { badge.classList.remove('bg-danger'); badge.classList.add('bg-warning'); }
+      return true;
+    } else if (now <= end) {
+      if (state) state.textContent = 'Ends in:';
+      if (clock) clock.textContent = fmtRemain(end - now);
+      if (badge) { badge.classList.remove('bg-warning'); badge.classList.add('bg-danger'); }
+      return true;
+    } else {
+      endUI(root);
+      return false;
+    }
+  };
+
+  const tickAll = () => {
+    let anyRunning = false;
+    nodes.forEach(n => { if (updateOne(n)) anyRunning = true; });
+    if (!anyRunning) clearInterval(timer);
+  };
+
+  const timer = setInterval(tickAll, 1000);
+  tickAll();
+})();
+</script>
+
+		<!-- ✅ Init Swiper riêng cho OnSale (fix clone) -->
+		<script>
+  (function () {
+    const el = document.querySelector('.swiper-onsale');
+    if (!el || !window.Swiper) return;
+
+    const count = parseInt(el.getAttribute('data-count') || '0', 10);
+
+    // nếu bị init bởi main.js hoặc script khác -> destroy trước
+    if (el.swiper) el.swiper.destroy(true, true);
+
+    new Swiper(el, {
+      loop: count > 1,
+      slidesPerView: Math.min(4, Math.max(1, count || 1)),
+      spaceBetween: 30,
+      observer: true,
+      observeParents: true,
+      navigation: {
+        nextEl: ".onsale-next",
+        prevEl: ".onsale-prev",
+      },
+      breakpoints: {
+        0:   { slidesPerView: 1 },
+        480: { slidesPerView: Math.min(2, count || 2) },
+        992: { slidesPerView: Math.min(3, count || 3) },
+        1200:{ slidesPerView: Math.min(4, count || 4) },
+      }
+    });
+  })();
+  </script>
+	</div>
+</body>
+</html>

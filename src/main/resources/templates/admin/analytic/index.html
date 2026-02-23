@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title>Analytics - Trade Platform</title>
+<style>
+	  .analytics-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+        }
+        .analytics-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .analytics-card.revenue { border-color: #4e73df; }
+        .analytics-card.orders { border-color: #1cc88a; }
+        .analytics-card.users { border-color: #36b9cc; }
+        .analytics-card.commission { border-color: #f6c23e; }
+        
+        .growth-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .chart-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 350px;
+        }
+        
+        .top-item {
+            padding: 15px;
+            border-bottom: 1px solid #e3e6f0;
+            transition: background 0.2s;
+        }
+        .top-item:hover {
+            background: #f8f9fc;
+        }
+        .top-item:last-child {
+            border-bottom: none;
+        }
+        
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .rank-1 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .rank-2 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; }
+        .rank-3 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; }
+        .rank-other { background: #e3e6f0; color: #5a5c69; }
+        
+        .filter-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .date-range-btn {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .keyword-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: #f8f9fc;
+            border: 1px solid #e3e6f0;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .keyword-tag:hover {
+            background: #4e73df;
+            color: white;
+            border-color: #4e73df;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .product-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        
+        .shop-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+</style>
+</head>
+<body>
+	<div layout:fragment="content">
+		 <div class="container-fluid py-4">
+        
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1">Advanced Analytics</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="/admin">Home</a></li>
+                        <li class="breadcrumb-item active">Analytics</li>
+                    </ol>
+                </nav>
+            </div>
+            <div>
+                <button class="btn btn-primary" id="exportExcelBtn">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+                <button class="btn btn-danger" id="exportPdfBtn">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Date Range Filter -->
+        <div class="filter-section">
+            <form method="get" action="/admin/analytics" id="filterForm">
+                <div class="row align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label"><strong>Quick Range</strong></label>
+                        <div>
+                            <button type="button" class="btn btn-outline-primary btn-sm date-range-btn" data-range="today">Today</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm date-range-btn" data-range="week">7 Days</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm date-range-btn" data-range="month">30 Days</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm date-range-btn" data-range="thismonth">This Month</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm date-range-btn" data-range="year">1 Year</button>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="startDate" class="form-label"><strong>From Date</strong></label>
+                        <input type="date" class="form-control" id="startDate" name="startDate" 
+                               th:value="${startDate}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="endDate" class="form-label"><strong>To Date</strong></label>
+                        <input type="date" class="form-control" id="endDate" name="endDate" 
+                               th:value="${endDate}">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="periodType" class="form-label"><strong>Chart Period</strong></label>
+                        <select class="form-select" id="periodType" name="periodType">
+                            <option value="day" th:selected="${periodType == 'day'}">By Day</option>
+                            <option value="week" th:selected="${periodType == 'week'}">By Week</option>
+                            <option value="month" th:selected="${periodType == 'month'}">By Month</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-primary w-100">Apply</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Overview Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="card analytics-card revenue h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-xs font-weight-bold text-uppercase text-primary">Total Revenue</span>
+                            <i class="fas fa-dollar-sign fa-2x text-primary opacity-50"></i>
+                        </div>
+                        <div class="stat-number text-gray-800" 
+                             th:text="${#numbers.formatDecimal(analytics.totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                            1,250,000,000 ₫
+                        </div>
+                        <span class="growth-badge badge" 
+                              th:classappend="${revenueGrowth >= 0 ? 'bg-success' : 'bg-danger'}">
+                            <i th:class="${revenueGrowth >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'}"></i>
+                            <span th:text="${revenueGrowthFormatted} + '%'">12.5%</span> vs previous
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="card analytics-card orders h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-xs font-weight-bold text-uppercase text-success">Total Orders</span>
+                            <i class="fas fa-shopping-cart fa-2x text-success opacity-50"></i>
+                        </div>
+                        <div class="stat-number text-gray-800" th:text="${analytics.totalOrders}">1,523</div>
+                        <div class="mt-2">
+                            <small class="text-success">
+                                <strong th:text="${analytics.completedOrders}">1,234</strong> completed
+                            </small>
+                            <small class="text-danger ms-2">
+                                <strong th:text="${analytics.cancelledOrders}">45</strong> cancelled
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="card analytics-card users h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-xs font-weight-bold text-uppercase text-info">Total Users</span>
+                            <i class="fas fa-users fa-2x text-info opacity-50"></i>
+                        </div>
+                        <div class="stat-number text-gray-800" th:text="${analytics.totalUsers}">8,945</div>
+                        <div class="mt-2">
+                            <small class="text-success">
+                                <i class="fas fa-user-plus"></i> 
+                                <strong th:text="${analytics.newUsers}">124</strong> new users
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="card analytics-card commission h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-xs font-weight-bold text-uppercase text-warning">Platform Commission</span>
+                            <i class="fas fa-percentage fa-2x text-warning opacity-50"></i>
+                        </div>
+                        <div class="stat-number text-gray-800" 
+                             th:text="${#numbers.formatDecimal(analytics.platformCommission, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+                            62,500,000 ₫
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <strong th:text="${analytics.activeShops}">325</strong> / 
+                                <span th:text="${analytics.totalShops}">342</span> active shops
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mb-4">
+            <!-- Revenue & Commission Chart -->
+            <div class="col-xl-8 mb-4">
+                <div class="chart-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0"><i class="fas fa-chart-line text-primary"></i> Revenue & Commission Trends</h5>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary active" data-chart="revenue">Revenue</button>
+                            <button class="btn btn-outline-primary" data-chart="commission">Commission</button>
+                            <button class="btn btn-outline-primary" data-chart="both">Both</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Status Breakdown -->
+            <div class="col-xl-4 mb-4">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-pie-chart text-success"></i> Order Status</h5>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="orderStatusChart"></canvas>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-circle text-warning"></i> Pending</span>
+                            <strong th:text="${analytics.orderStatusBreakdown.pending}">150</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-circle text-info"></i> Confirmed</span>
+                            <strong th:text="${analytics.orderStatusBreakdown.confirmed}">320</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-circle text-primary"></i> Shipping</span>
+                            <strong th:text="${analytics.orderStatusBreakdown.shipping}">280</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span><i class="fas fa-circle text-success"></i> Completed</span>
+                            <strong th:text="${analytics.orderStatusBreakdown.completed}">650</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-circle text-danger"></i> Cancelled</span>
+                            <strong th:text="${analytics.orderStatusBreakdown.cancelled}">123</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Growth Chart -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-user-chart text-info"></i> User Growth Trends</h5>
+                    <div class="chart-container">
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Performers -->
+        <div class="row mb-4">
+            <!-- Top Products -->
+            <div class="col-xl-4 mb-4">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-trophy text-warning"></i> Top Products</h5>
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <div class="top-item" th:each="product, iter : ${analytics.topProducts}">
+                            <div class="d-flex align-items-center">
+                                <div th:class="${iter.index < 3 ? 'rank-badge rank-' + (iter.index + 1) : 'rank-badge rank-other'}"
+                                     th:text="${iter.index + 1}">1</div>
+                                <img th:src="${product.imageUrl}" alt="Product" class="product-img ms-3">
+                                <div class="ms-3 flex-grow-1">
+                                    <h6 class="mb-0" th:text="${product.productName}">iPhone 15 Pro</h6>
+                                    <small class="text-muted" th:text="${product.shopName}">Apple Store</small>
+                                    <div class="mt-1">
+                                        <span class="badge bg-success" th:text="${product.soldQuantity} + ' sold'">152 sold</span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <strong th:text="${#numbers.formatDecimal(product.revenue, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                        45.6M₫
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Shops -->
+            <div class="col-xl-4 mb-4">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-store text-primary"></i> Top Shops</h5>
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <div class="top-item" th:each="shop, iter : ${analytics.topShops}">
+                            <div class="d-flex align-items-center">
+                                <div th:class="${iter.index < 3 ? 'rank-badge rank-' + (iter.index + 1) : 'rank-badge rank-other'}"
+                                     th:text="${iter.index + 1}">1</div>
+                                <img th:src="${shop.logoUrl}" alt="Shop" class="shop-logo ms-3">
+                                <div class="ms-3 flex-grow-1">
+                                    <h6 class="mb-0" th:text="${shop.shopName}">Tech Store VN</h6>
+                                    <div class="mt-1">
+                                        <small class="text-muted" th:text="${shop.totalOrders} + ' orders'">523 orders</small>
+                                        <span class="ms-2">
+                                            <i class="fas fa-star text-warning"></i>
+                                            <small th:text="${shop.avgRating}">4.8</small>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <strong th:text="${#numbers.formatDecimal(shop.revenue, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                        125M₫
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Categories -->
+            <div class="col-xl-4 mb-4">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-tags text-success"></i> Top Categories</h5>
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        <div class="top-item" th:each="category, iter : ${analytics.topCategories}">
+                            <div class="d-flex align-items-center">
+                                <div th:class="${iter.index < 3 ? 'rank-badge rank-' + (iter.index + 1) : 'rank-badge rank-other'}"
+                                     th:text="${iter.index + 1}">1</div>
+                                <div class="ms-3 flex-grow-1">
+                                    <h6 class="mb-0" th:text="${category.categoryName}">Electronics</h6>
+                                    <div class="mt-1">
+                                        <small class="text-muted">
+                                            <span th:text="${category.totalProducts}">245</span> products • 
+                                            <span th:text="${category.totalOrders}">1,234</span> orders
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <strong th:text="${#numbers.formatDecimal(category.revenue, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+                                        350M₫
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Keywords -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="chart-section">
+                    <h5 class="mb-3"><i class="fas fa-search text-info"></i> Top Search Keywords</h5>
+                    <p class="text-muted">Most searched keywords with conversion rates</p>
+                    <div>
+                        <span class="keyword-tag" th:each="keyword : ${analytics.topSearchKeywords}">
+                            <strong th:text="${keyword.keyword}">iphone</strong>
+                            <span class="badge bg-primary ms-2" th:text="${keyword.searchCount}">1,234</span>
+                            <span class="badge bg-success ms-1" 
+                                  th:text="${#numbers.formatDecimal(keyword.conversionRate, 1, 'POINT', 2, 'POINT')} + '%'">
+                                12.5%
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+	</div>
+
+	<!-- Scripts -->
+	<th:block layout:fragment="scripts">
+		<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueData = /*[[${analytics.revenueChartData}]]*/ [];
+
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: revenueData.map(d => d.period),
+        datasets: [{
+            label: 'Revenue',
+            data: revenueData.map(d => d.revenue),
+            borderColor: 'rgb(78, 115, 223)',
+            backgroundColor: 'rgba(78, 115, 223, 0.1)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y'
+        }, {
+            label: 'Commission',
+            data: revenueData.map(d => d.commission),
+            borderColor: 'rgb(246, 194, 62)',
+            backgroundColor: 'rgba(246, 194, 62, 0.1)',
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            mode: 'index',
+            intersect: false
+        },
+        plugins: {
+            legend: {
+                position: 'top'
+            },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': ' + 
+                               new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' ₫';
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                type: 'linear',
+                position: 'left',
+                ticks: {
+                    callback: function(value) {
+                        return (value/1000000).toFixed(1) + 'M';
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Order Status Chart
+const statusCtx = document.getElementById('orderStatusChart').getContext('2d');
+const statusData = /*[[${analytics.orderStatusBreakdown}]]*/ {};
+
+new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Pending', 'Confirmed', 'Shipping', 'Completed', 'Cancelled'],
+        datasets: [{
+            data: [
+                statusData.pending, 
+                statusData.confirmed, 
+                statusData.shipping, 
+                statusData.completed, 
+                statusData.cancelled
+            ],
+            backgroundColor: [
+                'rgb(246, 194, 62)',
+                'rgb(54, 185, 204)',
+                'rgb(78, 115, 223)',
+                'rgb(28, 200, 138)',
+                'rgb(231, 74, 59)'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+
+// User Growth Chart
+const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+const userGrowthData = /*[[${analytics.userGrowthData}]]*/ [];
+
+new Chart(userGrowthCtx, {
+    type: 'bar',
+    data: {
+        labels: userGrowthData.map(d => d.period),
+        datasets: [{
+            label: 'New Users',
+            data: userGrowthData.map(d => d.newUsers),
+            backgroundColor: 'rgba(54, 185, 204, 0.8)',
+            borderColor: 'rgb(54, 185, 204)',
+            borderWidth: 1
+        }, {
+            label: 'Total Users',
+            data: userGrowthData.map(d => d.totalUsers),
+            type: 'line',
+            borderColor: 'rgb(78, 115, 223)',
+            backgroundColor: 'rgba(78, 115, 223, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Quick date range buttons
+document.querySelectorAll('.date-range-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const range = this.getAttribute('data-range');
+        const form = document.getElementById('filterForm');
+        
+        // Clear manual dates
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+        
+        // Add range parameter
+        const rangeInput = document.createElement('input');
+        rangeInput.type = 'hidden';
+        rangeInput.name = 'range';
+        rangeInput.value = range;
+        form.appendChild(rangeInput);
+        
+        form.submit();
+    });
+});
+
+// Export buttons
+document.getElementById('exportExcelBtn').addEventListener('click', function() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    window.location.href = `/admin/analytics/export/excel?startDate=${startDate}&endDate=${endDate}`;
+});
+
+document.getElementById('exportPdfBtn').addEventListener('click', function() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    window.location.href = `/admin/analytics/export/pdf?startDate=${startDate}&endDate=${endDate}`;
+});
+/*]]>*/
+</script>
+	</th:block>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+    <title layout:fragment="title">Track Order</title>
+    <style layout:fragment="css">
+        .tracking-wrapper {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 30px 0;
+        }
+        
+        .tracking-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        /* Header Card */
+        .order-header {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .order-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .order-id-box h5 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .order-id-box .text-muted {
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .order-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .meta-icon {
+            width: 36px;
+            height: 36px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 18px;
+        }
+        
+        .meta-content {
+            flex: 1;
+        }
+        
+        .meta-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 2px;
+        }
+        
+        .meta-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #212529;
+        }
+        
+        /* Timeline Card */
+        .timeline-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #212529;
+        }
+        
+        .timeline {
+            position: relative;
+        }
+        
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            padding-bottom: 24px;
+            position: relative;
+        }
+        
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+        
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 32px;
+            bottom: 0;
+            width: 2px;
+            background: #e9ecef;
+        }
+        
+        .timeline-item.active:not(:last-child)::after,
+        .timeline-item.completed:not(:last-child)::after {
+            background: #28a745;
+        }
+        
+        .timeline-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 2px solid #e9ecef;
+            background: white;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .timeline-item.completed .timeline-icon {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        
+        .timeline-item.active .timeline-icon {
+            background: #007bff;
+            border-color: #007bff;
+            color: white;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            padding-top: 2px;
+        }
+        
+        .timeline-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+        
+        .timeline-time {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .timeline-desc {
+            font-size: 13px;
+            color: #6c757d;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+        
+        /* Detailed History */
+        .history-detail {
+            margin-top: 8px;
+            padding-left: 12px;
+            border-left: 2px solid #e9ecef;
+        }
+        
+        .history-item {
+            padding: 8px 0;
+            font-size: 13px;
+            color: #495057;
+        }
+        
+        .history-time {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        /* Shipper Card */
+        .shipper-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            border: 1px solid #e9ecef;
+        }
+        
+        .shipper-header {
+            font-size: 14px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 16px;
+        }
+        
+        .shipper-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .shipper-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #6c757d;
+        }
+        
+        .shipper-details {
+            flex: 1;
+        }
+        
+        .shipper-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #212529;
+            margin-bottom: 4px;
+        }
+        
+        .shipper-stats {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .btn-call {
+            padding: 8px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        
+        .btn-call:hover {
+            background: #0056b3;
+            color: white;
+        }
+        
+        /* Info Card */
+        .info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #212529;
+            text-align: right;
+            max-width: 60%;
+        }
+        
+        /* Shipping Fee Box */
+        .shipping-fee-box {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+        
+        .fee-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+        
+        .fee-label {
+            color: #6c757d;
+        }
+        
+        .fee-value {
+            font-weight: 500;
+            color: #212529;
+        }
+        
+        .fee-value.discount {
+            color: #28a745;
+        }
+        
+        .fee-value.total {
+            color: #007bff;
+            font-size: 15px;
+        }
+        
+        /* Actions */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn-action {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .btn-outline:hover {
+            background: #f8f9fa;
+            border-color: #adb5bd;
+            color: #495057;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0056b3;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tracking-wrapper {
+                padding: 20px 15px;
+            }
+            
+            .order-header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .order-meta {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .info-value {
+                max-width: 55%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div layout:fragment="content" class="tracking-wrapper">
+        <div class="container tracking-container">
+            
+            <!-- Order Header -->
+            <div class="order-header">
+                <div class="order-header-top">
+                    <div class="order-id-box">
+                        <h5>Order <span th:text="${order.orderId}">#ORD20251116001</span></h5>
+                        <div class="text-muted">
+                            <i class="bi bi-clock"></i>
+                            Placed on <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">16/11/2024 14:30</span>
+                        </div>
+                    </div>
+                    
+                    <span class="status-badge"
+                          th:classappend="${order.status == 1 ? 'bg-warning text-dark' :
+                                           order.status == 2 ? 'bg-info text-white' :
+                                           order.status == 3 ? 'bg-primary text-white' :
+                                           order.status == 4 ? 'bg-success text-white' :
+                                           order.status == 5 ? 'bg-danger text-white' :
+                                           'bg-secondary text-white'}"
+                          th:text="${statusText}">
+                        Out for delivery
+                    </span>
+                </div>
+                
+                <div class="order-meta">
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <div class="meta-content">
+                            <div class="meta-label">Shop</div>
+                            <div class="meta-value" th:text="${order.shopName}">Shop ABC</div>
+                        </div>
+                    </div>
+                    
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div class="meta-content">
+                            <div class="meta-label">Products</div>
+                            <div class="meta-value">
+                                <span th:text="${#lists.size(order.items)}">3</span> items
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="bi bi-credit-card"></i>
+                        </div>
+                        <div class="meta-content">
+                            <div class="meta-label">Payment</div>
+                            <div class="meta-value" th:text="${order.paymentMethod == 'COD' ? 'COD' : 'Online'}">COD</div>
+                        </div>
+                    </div>
+                    
+                    <div class="meta-item">
+                        <div class="meta-icon">
+                            <i class="bi bi-cash"></i>
+                        </div>
+                        <div class="meta-content">
+                            <div class="meta-label">Total</div>
+                            <div class="meta-value text-danger">
+                                <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')}">480,000</span>₫
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Timeline with Detailed History -->
+            <div class="timeline-card">
+                <h6 class="card-title">Order Tracking</h6>
+                
+                <div class="timeline">
+                    <!-- Delivered -->
+                    <div class="timeline-item"
+                         th:classappend="${order.status >= 4 ? 'completed' : ''} + ${order.status == 4 ? ' active' : ''}">
+                        <div class="timeline-icon">
+                            <i class="bi" th:classappend="${order.status >= 4 ? 'bi-check-lg' : 'bi-check-circle'}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Delivered</div>
+                            <div class="timeline-time" th:if="${shipment != null and shipment.deliveredAt != null}">
+                                <span th:text="${#temporals.format(shipment.deliveredAt, 'dd/MM/yyyy HH:mm')}">18/11/2024 14:30</span>
+                            </div>
+                            <div class="timeline-desc" th:if="${order.status == 4}">
+                                Order successfully delivered
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shipping with History -->
+                    <div class="timeline-item"
+                         th:classappend="${order.status >= 3 ? 'completed' : ''} + ${order.status == 3 ? ' active' : ''}">
+                        <div class="timeline-icon">
+                            <i class="bi" th:classappend="${order.status >= 3 ? 'bi-check-lg' : 'bi-truck'}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Out for Delivery</div>
+                            <div class="timeline-time" th:if="${shipment != null and shipment.pickedAt != null}">
+                                <span th:text="${#temporals.format(shipment.pickedAt, 'dd/MM/yyyy HH:mm')}">17/11/2024 09:00</span>
+                            </div>
+                            <div class="timeline-desc" th:if="${order.status == 3}">
+                                Your order is on the way
+                            </div>
+                            
+                            <!-- Detailed Shipment History -->
+                            <div class="history-detail" th:if="${historyShipment != null and !#lists.isEmpty(historyShipment)}">
+                                <div class="history-item" th:each="history : ${historyShipment}">
+                                    <div class="history-time">
+                                        <i class="bi bi-clock"></i>
+                                        <span th:text="${#temporals.format(history.createdAt, 'dd/MM/yyyy HH:mm')}">17/11/2024 10:30</span>
+                                    </div>
+                                    <div th:text="${history.description}">
+                                        Package arrived at sorting facility
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Confirmed -->
+                    <div class="timeline-item"
+                         th:classappend="${order.status >= 2 ? 'completed' : ''} + ${order.status == 2 ? ' active' : ''}">
+                        <div class="timeline-icon">
+                            <i class="bi" th:classappend="${order.status >= 2 ? 'bi-check-lg' : 'bi-clipboard-check'}"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Confirmed</div>
+                            <div class="timeline-time" th:if="${order.confirmedAt != null}">
+                                <span th:text="${#temporals.format(order.confirmedAt, 'dd/MM/yyyy HH:mm')}">16/11/2024 15:00</span>
+                            </div>
+                            <div class="timeline-desc" th:if="${order.status == 2}">
+                                Shop is preparing your order
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Placed -->
+                    <div class="timeline-item completed">
+                        <div class="timeline-icon">
+                            <i class="bi bi-check-lg"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Order Placed</div>
+                            <div class="timeline-time">
+                                <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">16/11/2024 14:30</span>
+                            </div>
+                            <div class="timeline-desc">
+                                Order successfully placed
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipper Info -->
+            <div class="shipper-card" th:if="${order.status == 3 && shipper != null}">
+                <div class="shipper-header">
+                    <i class="bi bi-person-badge me-2"></i>
+                    Delivery Person
+                </div>
+                
+                <div class="shipper-info">
+                    <div class="shipper-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    
+                    <div class="shipper-details">
+                        <div class="shipper-name" th:text="${shipper.fullName}">Nguyễn Văn B</div>
+                        <div class="shipper-stats">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <span th:text="${shipper.rating}">4.8</span>
+                            <span class="text-muted mx-2">•</span>
+                            <span th:text="${shipper.totalDeliveries}">1,234</span> deliveries
+                        </div>
+                    </div>
+                    
+                    <a th:href="'tel:' + ${shipper.phoneNumber}" class="btn-call">
+                        <i class="bi bi-telephone-fill"></i>
+                        Call
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Order & Shipping Info -->
+            <div class="info-card">
+                <h6 class="card-title">Delivery Information</h6>
+                
+                <div class="info-row" th:if="${shipment != null}">
+                    <span class="info-label">
+                        <i class="bi bi-hash me-1"></i>
+                        Tracking Number
+                    </span>
+                    <span class="info-value" th:text="${shipment.shipmentId}">TRACK123456</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        Delivery Address
+                    </span>
+                    <span class="info-value" th:text="${address}">
+                        123 Đường ABC, P.1, Q.1, TP.HCM
+                    </span>
+                </div>
+                
+                <div class="info-row" th:if="${shipment != null}">
+                    <span class="info-label">
+                        <i class="bi bi-person me-1"></i>
+                        Recipient
+                    </span>
+                    <span class="info-value" th:text="${shipment.recipientName}">
+                        Nguyễn Văn A
+                    </span>
+                </div>
+                
+                <div class="info-row" th:if="${shipment != null}">
+                    <span class="info-label">
+                        <i class="bi bi-telephone me-1"></i>
+                        Phone
+                    </span>
+                    <span class="info-value" th:text="${shipment.recipientPhone}">
+                        0123456789
+                    </span>
+                </div>
+                
+                <!-- Shipping Fee Details -->
+                <div class="shipping-fee-box" th:if="${shipment != null}">
+                    <div class="fee-row">
+                        <span class="fee-label">Shipping Fee</span>
+                        <span class="fee-value" th:text="${#numbers.formatDecimal(shipment.shippingFee, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                            30,000₫
+                        </span>
+                    </div>
+                    <div class="fee-row" th:if="${shipment.discountShipping != null and shipment.discountShipping > 0}">
+                        <span class="fee-label">Shipping Discount</span>
+                        <span class="fee-value discount" th:text="'-' + ${#numbers.formatDecimal(shipment.discountShipping, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                            -10,000₫
+                        </span>
+                    </div>
+                    <div class="fee-row">
+                        <span class="fee-label"><strong>Final Shipping Fee</strong></span>
+                        <span class="fee-value total" th:text="${#numbers.formatDecimal(shipment.finalFee, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                            20,000₫
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="info-row" th:if="${shipment != null and shipment.notes != null}">
+                    <span class="info-label">
+                        <i class="bi bi-chat-left-text me-1"></i>
+                        Notes
+                    </span>
+                    <span class="info-value" th:text="${shipment.notes}">
+                        Please call before delivery
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="action-buttons">
+                <a th:href="@{/account#order}" class="btn-action btn-outline">
+                    <i class="bi bi-arrow-left"></i>
+                    Back
+                </a>
+                
+                <button type="button" class="btn-action btn-danger" 
+                        th:if="${order.status <= 2}"
+                        onclick="cancelOrder()">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel Order
+                </button>
+                
+                <a th:href="@{'/orders/' + ${order.orderId}}" class="btn-action btn-primary">
+                    <i class="bi bi-receipt"></i>
+                    View Details
+                </a>
+            </div>
+            
+        </div>
+    </div>
+
+    <script layout:fragment="scripts">
+        function cancelOrder() {
+            if(confirm('Are you sure you want to cancel this order?')) {
+                // Call API to cancel
+                console.log('Cancel order');
+            }
+        }
+    </script>
+</body>
+</html>

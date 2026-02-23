@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Create Product</title>
+
+<link rel="stylesheet" th:href="@{/admin/style/productStyle.css}" />
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
+
+<style>
+/* Optional wrapper to keep editor compact */
+.quill-wrap {
+	max-width: 840px;
+}
+
+/* Reduce editor height */
+#quillEditor .ql-editor {
+	min-height: 120px;
+	max-height: 200px;
+	overflow-y: auto;
+	padding: 10px;
+	font-size: .95rem;
+	line-height: 1.4;
+}
+
+/* Rounded corners + compact borders */
+#quillEditor .ql-container.ql-snow {
+	border-radius: 8px;
+}
+
+#quillEditor .ql-toolbar.ql-snow {
+	border-radius: 8px 8px 0 0;
+	position: relative;
+	z-index: 2;
+	padding: 6px;
+}
+
+.ql-toolbar.ql-snow .ql-formats {
+	margin-right: 6px;
+}
+
+.ql-toolbar.ql-snow .ql-picker-label, .ql-toolbar.ql-snow .ql-picker-options
+	{
+	font-size: 12px;
+}
+
+/* Product Image preview */
+.img-preview-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.img-preview-item {
+	width: 140px;
+	height: 140px;
+	border: 1px dashed #cfd4dc;
+	border-radius: 10px;
+	overflow: hidden;
+	position: relative;
+	background: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.img-preview-item img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.img-preview-remove {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	border: none;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, .55);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	line-height: 1;
+}
+
+.img-preview-label {
+	position: absolute;
+	left: 6px;
+	bottom: 6px;
+	font-size: 12px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, .55);
+	color: #fff;
+}
+
+/* Sidebar safe */
+.sidebar .collapse:not(.show) {
+	display: none;
+}
+
+.sidebar .collapse.show {
+	display: block;
+}
+
+.sidebar .collapsing {
+	height: 0;
+	overflow: hidden;
+	transition: height .35s ease;
+}
+
+.sidebar, .sidebar .nav, .sidebar .nav .nav-item, .sidebar .nav .nav-item .nav-link
+	{
+	background-color: inherit;
+}
+
+.sidebar .collapse, .sidebar .sub-menu {
+	background-color: transparent;
+	box-shadow: none;
+	border: 0;
+}
+
+.sidebar .sub-menu .nav-link {
+	color: inherit;
+	padding-left: 2rem;
+	line-height: 1.25rem;
+}
+
+/* Variants toggle UI (light, keep layout) */
+.variant-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px;
+	border: 1px solid #e5e7eb;
+	border-radius: 14px;
+	background: #fff;
+}
+
+.variant-toggle .hint {
+	color: #64748b;
+	font-size: 13px;
+}
+
+.badge-soft {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #0f172a;
+	border: 1px solid #e2e8f0;
+	font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Header -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0">Create Product</h3>
+						<small class="text-muted">Catalog / Products / Create</small>
+					</div>
+					<div class="d-flex">
+						<a class="btn btn-light border" th:href="@{/admin/product/}">←
+							Back to list</a>
+					</div>
+				</div>
+
+				<form id="createProductForm" class="card-like"
+					th:action="@{/admin/product/create}" method="post"
+					enctype="multipart/form-data" th:object="${product}" novalidate>
+
+					<input type="hidden" th:if="${_csrf != null}"
+						th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+					<!-- ✅ Real binding for controller -->
+					<input type="hidden" th:field="*{categoryId}" id="categoryId" />
+
+					<!-- Category picker uses hidden parentID -->
+					<input type="hidden" name="parentID" id="parentID" value="">
+
+					<!-- ✅ ADDED: hidden fields for variant flow -->
+					<input type="hidden" id="variantEnabledHidden"
+						name="variantEnabled" value="false" /> <input type="hidden"
+						id="variantsJson" name="variantsJson" value="" />
+
+					<div class="row">
+
+						<!-- Category Picker -->
+						<div class="col-12 mb-3">
+							<div class="card shadow-sm border-0">
+								<div class="card-header bg-white border-0 pb-0">
+									<div class="d-flex align-items-center justify-content-between">
+										<div>
+											<div class="font-weight-bold">Parent Category
+												(Optional)</div>
+											<div class="text-muted small">Select by level (Level 1
+												→ 2 → 3 → 4 → ...)</div>
+										</div>
+										<button type="button" id="btnClearParent"
+											class="btn btn-sm btn-outline-secondary">Clear</button>
+									</div>
+								</div>
+
+								<div class="card-body pt-3">
+									<div id="catBreadcrumb" class="mb-3 d-flex flex-wrap">
+										<span class="badge badge-light text-muted border">No
+											parent (top-level)</span>
+									</div>
+
+									<div class="input-group mb-3">
+										<div class="input-group-prepend">
+											<span class="input-group-text bg-white border-right-0">🔍</span>
+										</div>
+										<input type="text" id="searchInput"
+											class="form-control border-left-0"
+											placeholder="Search category name...">
+										<div class="input-group-append">
+											<button class="btn btn-primary" type="button" id="btnSearch">Search</button>
+										</div>
+									</div>
+
+									<div id="levelsStrip" class="levels-strip">
+										<div class="level-col" id="col-L1">
+											<div class="picker-panel">
+												<div class="picker-title">Level 1</div>
+												<ul class="picker-list" id="list-L1"></ul>
+											</div>
+										</div>
+									</div>
+
+									<div class="mt-3">
+										<button type="button" id="btnConfirm" class="btn btn-success"
+											style="display: none;">Confirm</button>
+									</div>
+
+									<div class="text-danger small mt-2" id="catError"
+										style="display: none;"></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Main Form -->
+						<div class="col-12">
+
+							<div class="section-title">Product Image</div>
+
+							<label class="btn btn-outline-secondary btn-sm mb-2">
+								Choose image <input type="file" name="imageFile" id="imageFile"
+								class="d-none" accept="image/*">
+							</label>
+
+							<div id="thumbsPreview" class="mb-3"></div>
+
+							<!-- Shop -->
+							<div class="section-title">Shop</div>
+							<div class="form-group">
+								<label for="shopNameDisplay">Shop</label> <input type="text"
+									class="form-control" id="shopNameDisplay"
+									th:value="${shopName != null && !#strings.isEmpty(shopName) ? shopName : 'platform'}"
+									readonly>
+								<!-- hidden field bind -->
+								<input type="hidden" th:field="*{shopId}" />
+
+								<div class="text-danger small"
+									th:if="${#fields.hasErrors('shopId')}" th:errors="*{shopId}"></div>
+							</div>
+
+							<div class="section-title">Basic Information</div>
+
+							<div class="row">
+
+								<!-- Product Name -->
+								<div class="col-12 mb-3">
+									<div class="form-group mb-1">
+										<label for="productName">Product name *</label> <input
+											type="text" class="form-control" th:field="*{productName}"
+											placeholder="Product name" id="productName">
+									</div>
+									<div class="text-danger small"
+										th:if="${#fields.hasErrors('productName')}"
+										th:errors="*{productName}"></div>
+									<div class="text-danger small" id="nameError"
+										style="display: none;"></div>
+								</div>
+
+								<!-- Description -->
+								<div class="col-12 mb-3">
+									<label class="mb-2" for="quillEditor">Description</label>
+
+									<textarea class="d-none" th:field="*{description}"
+										id="descriptionInput"></textarea>
+
+									<div class="quill-wrap">
+										<div id="quillEditor"></div>
+									</div>
+
+									<div class="text-danger small"
+										th:if="${#fields.hasErrors('description')}"
+										th:errors="*{description}"></div>
+								</div>
+
+								<!-- Product Option -->
+								<div class="col-12 mb-3" id="productOptionSection">
+									<label for="productOption">Product option (JSON/Text)</label>
+
+									<div class="form-group">
+										<textarea class="form-control" th:field="*{productOption}"
+											style="height: 100px" placeholder="Options JSON or text"
+											id="productOption"></textarea>
+									</div>
+
+									<div id="optionQuad" class="row" style="display: none;"></div>
+
+									<div class="text-danger small"
+										th:if="${#fields.hasErrors('productOption')}"
+										th:errors="*{productOption}"></div>
+								</div>
+
+								<input type="hidden" id="variantConfig" name="variantConfig" />
+
+								<!-- ✅ Enable variants (ON/OFF) -->
+								<div class="col-12 mb-3">
+									<div class="variant-toggle">
+										<div>
+											<div class="font-weight-bold">Enable Variants</div>
+											<div class="hint">Turn this on if the product has
+												variants (color/size/ram...). If off, the product will still
+												be saved normally.</div>
+										</div>
+										<div class="badge-soft">
+											<input type="checkbox" id="enableVariants" /> <label
+												for="enableVariants" class="mb-0" style="cursor: pointer;">Enable</label>
+										</div>
+									</div>
+									<div class="text-danger small mt-2" id="variantError"
+										style="display: none;"></div>
+								</div>
+
+								<!-- Additional Fields (keep old UI) -->
+								<div class="col-12 mb-2" id="additionalFields">
+									<label class="mb-0">Product Variants</label>
+								</div>
+
+								<div class="col-12 mb-3">
+									<label class="btn btn-outline-secondary btn-sm mb-0"
+										id="addInputBtn" style="cursor: pointer;"> <i
+										class="fa fa-plus"></i> Add more
+									</label>
+								</div>
+
+								<!-- Status -->
+								<div class="col-md-6 mb-3">
+									<div class="form-group mb-1">
+										<label for="status">Status *</label> <select
+											class="custom-select" th:field="*{status}" id="status">
+											<option th:value="1">Active (Visible)</option>
+											<option th:value="0">Inactive (Hidden)</option>
+										</select>
+									</div>
+									<div class="text-danger small"
+										th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+								</div>
+
+								<!-- Actions -->
+								<div class="col-12">
+									<div class="d-flex justify-content-end">
+										<a class="btn btn-light border mr-2"
+											th:href="@{/admin/product/}">Back</a>
+										<button class="btn btn-primary" type="submit"
+											id="bottomSubmit" disabled>Save & Publish</button>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<div class="alert alert-danger mt-3" th:if="${errorMessage}"
+						th:text="${errorMessage}"></div>
+				</form>
+
+			</div>
+		</div>
+	</div>
+
+	<!-- Progress Toast -->
+	<div id="progressBox" style="display: none;">
+		<header>Processing…</header>
+		<div class="body">
+			<div class="bar">
+				<div id="progressBar" style="width: 0%"></div>
+			</div>
+			<div class="muted" id="progressText">Step</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script
+			src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+		<script th:src="@{/admin/script/productScript.js}"></script>
+
+		<!-- Product Image preview -->
+		<script>
+(function () {
+  const input = document.getElementById('imageFile');
+  const wrap = document.getElementById('thumbsPreview');
+  if (!input || !wrap) return;
+
+  const ensureGrid = () => {
+	let grid = wrap.querySelector('.img-preview-grid');
+	if (!grid) {
+	  grid = document.createElement('div');
+	  grid.className = 'img-preview-grid';
+	  wrap.innerHTML = '';
+	  wrap.appendChild(grid);
+	}
+	return grid;
+  };
+
+  const clearPreview = () => {
+	wrap.innerHTML = '';
+	input.value = '';
+  };
+
+  const renderPreview = (file) => {
+	const grid = ensureGrid();
+	grid.innerHTML = '';
+
+	const url = URL.createObjectURL(file);
+
+	const item = document.createElement('div');
+	item.className = 'img-preview-item';
+	item.innerHTML = `
+	  <img src="${url}" alt="product image preview">
+	  <div class="img-preview-label">Product</div>
+	  <button type="button" class="img-preview-remove" title="Remove">×</button>
+	`;
+
+	item.querySelector('.img-preview-remove').addEventListener('click', () => {
+	  URL.revokeObjectURL(url);
+	  clearPreview();
+	});
+
+	grid.appendChild(item);
+  };
+
+  input.addEventListener('change', () => {
+	const file = input.files && input.files[0];
+	if (!file) { clearPreview(); return; }
+
+	if (!file.type || !file.type.startsWith('image/')) {
+	  alert('Please select an image file.');
+	  clearPreview();
+	  return;
+	}
+	renderPreview(file);
+  });
+})();
+		</script>
+
+		<!-- ✅ ADDED: Validate variants before submit -->
+		<script>
+(function () {
+    const form = document.getElementById('createProductForm');
+    const enableBox = document.getElementById('enableVariants');
+    const submitButton = document.getElementById('bottomSubmit');
+    const addInputBtn = document.getElementById('addInputBtn'); // Nút thêm dòng variant mới
+    const variantRows = document.querySelectorAll('.js-variant-row'); // Tất cả các dòng variant
+
+    if (!form || !enableBox || !submitButton) return;
+
+    // Hàm kiểm tra và cập nhật trạng thái nút "Save & Publish"
+    function updateSubmitButtonState() {
+        const variantsFilled = validateVariants(); // Kiểm tra các variant đã điền đầy đủ chưa
+        const enableChecked = enableBox.checked; // Kiểm tra trạng thái checkbox Enable Variants
+
+        console.log("Enable Variants checked:", enableChecked);
+        console.log("Variant validation result:", variantsFilled);
+
+        // Nút "Save & Publish" sẽ chỉ được kích hoạt nếu Enable Variants được chọn và các trường variant đã điền đầy đủ
+        if (enableChecked && variantsFilled) {
+            console.log("Both conditions met: Enabling Save & Publish");
+            submitButton.disabled = false;
+        } else {
+            console.log("Conditions not met: Disabling Save & Publish");
+            submitButton.disabled = true;
+        }
+    }
+
+    // Lắng nghe sự kiện thay đổi trên checkbox Enable Variants
+    enableBox.addEventListener('change', updateSubmitButtonState);
+
+    // Lắng nghe sự kiện thay đổi trên các trường nhập liệu variant
+    document.querySelectorAll('.js-variant-input').forEach(input => {
+        input.addEventListener('input', updateSubmitButtonState);
+    });
+
+    // Kiểm tra các dòng variant đã được điền đầy đủ chưa
+    function validateVariants() {
+        let isValid = true;  // Mặc định là hợp lệ
+
+        // Lấy tất cả các dòng variant
+        const variantRows = document.querySelectorAll('#additionalFields .input-container');
+
+        // Kiểm tra nếu không có bất kỳ dòng nào
+        if (variantRows.length === 0) {
+            console.log("No variant rows found");
+            return false;  // Không có variant nào, trả về false
+        }
+
+        // Duyệt qua từng dòng variant
+        variantRows.forEach(row => {
+            // Lấy giá trị của từng trường trong dòng variant
+            const name = row.querySelector('[name="variantName[]"]')?.value.trim();  // Tên biến thể
+            const sku = row.querySelector('[name="sku[]"]')?.value.trim();  // SKU
+            const price = getNum('[name="price[]"]');  // Giá
+            const qty = getNum('[name="quantity[]"]');  // Số lượng
+            const unitCost = getNum('[name="unitCost[]"]');  // Chi phí đơn vị
+            const fileInput = row.querySelector('input[type="file"][name="variantImages[]"]')?.files.length;  // Kiểm tra hình ảnh
+
+            // Kiểm tra nếu có trường nào thiếu hoặc không hợp lệ
+            if (!name || !sku || price === null || qty === null || unitCost === null || !fileInput || fileInput === 0) {
+                isValid = false;  // Nếu có trường nào thiếu, đặt isValid = false
+            }
+        });
+
+        console.log("Variant validation result:", isValid);
+        return isValid;
+    }
+
+    // Helper function để chuyển đổi chuỗi thành số
+    function getNum(selector) {
+        const value = document.querySelector(selector)?.value.trim();
+        return value === '' ? null : Number(value);
+    }
+
+    // Cập nhật trạng thái nút khi trang được tải lần đầu
+    updateSubmitButtonState();
+
+    // Hàm lấy log khi nhập xong tới dòng cuối cùng
+    function checkAndLog() {
+        const variantRows = document.querySelectorAll('.js-variant-row'); // Tất cả các dòng variant
+
+        // Kiểm tra nếu người dùng đã nhập xong dòng cuối cùng
+        if (variantRows.length > 0) {
+            const lastRow = variantRows[variantRows.length - 1]; // Dòng cuối cùng
+
+            // Kiểm tra xem dòng cuối có các giá trị đã được điền chưa
+            const name = lastRow.querySelector('[name="variantName[]"]')?.value.trim();
+            const sku = lastRow.querySelector('[name="sku[]"]')?.value.trim();
+            const price = getNum('[name="price[]"]');
+            const qty = getNum('[name="quantity[]"]');
+            const unitCost = getNum('[name="unitCost[]"]');
+
+            if (name && sku && price !== null && qty !== null && unitCost !== null) {
+                // Nếu tất cả các trường đã được điền, gọi hàm lấy log
+                console.log("User has completed the last variant row, collecting logs...");
+                collectLog();
+            }
+        }
+    }
+
+    // Hàm collect log, sẽ ghi lại thông tin các trường variant
+    function collectLog() {
+        const variantRows = document.querySelectorAll('#additionalFields .input-container');
+
+        variantRows.forEach(row => {
+            const name = row.querySelector('[name="variantName[]"]')?.value.trim();
+            const sku = row.querySelector('[name="sku[]"]')?.value.trim();
+            const price = getNum('[name="price[]"]');
+            const qty = getNum('[name="quantity[]"]');
+            const unitCost = getNum('[name="unitCost[]"]');
+
+            console.log(`Variant Name: ${name}, SKU: ${sku}, Price: ${price}, Quantity: ${qty}, Unit Cost: ${unitCost}`);
+        });
+    }
+
+    // Kiểm tra và lấy log khi dòng cuối cùng được nhập
+    addInputBtn.addEventListener('click', checkAndLog);
+
+})();
+</script>
+
+
+
+
+	</div>
+
+</body>
+</html>

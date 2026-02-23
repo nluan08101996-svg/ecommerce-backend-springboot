@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Seller Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Favicon -->
+<link rel="shortcut icon" th:href="@{/client/assets/images/favicon.ico}"
+	type="image/x-icon" />
+
+<!-- CSS -->
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/vendor/bootstrap.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/vendor/ionicons.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/animate.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/swiper-bundle.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/jquery-ui.min.css}" />
+<link rel="stylesheet" th:href="@{/client/assets/css/style.css}" />
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+
+.register-container {
+    max-width: 700px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+.register-header {
+    background: #ee4d2d;
+    color: white;
+    padding: 20px 10px;
+    text-align: center;
+}
+
+.register-header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.register-header p {
+    font-size: 16px;
+    opacity: 0.9;
+}
+
+.register-form {
+    padding: 40px 30px;
+}
+
+.form-section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 2px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    background: #fafafa;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #ee4d2d;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.form-group input:read-only {
+    background: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+    font-family: inherit;
+}
+
+.address-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.address-street {
+    grid-column: 1 / -1;
+}
+
+.text-danger {
+    color: #e74c3c;
+    font-size: 13px;
+    margin-top: 5px;
+    display: block;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: #ee4d2d;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .address-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .register-form {
+        padding: 30px 20px;
+    }
+    
+    .register-header {
+        padding: 30px 20px;
+    }
+    
+    .register-header h1 {
+        font-size: 26px;
+    }
+}
+/* --- Shopee Header Theme --- */
+.header-middle-default {
+	background-color: #ee4d2d !important;
+	padding: 10px 0;
+}
+
+.header-topbar {
+	background-color: #f53d2d !important;
+	color: #fff !important;
+	font-size: 14px;
+}
+
+.header-topbar a {
+	color: #fff !important;
+	text-decoration: none;
+}
+
+.header-topbar a:hover {
+	text-decoration: underline;
+}
+
+/* --- Shopee Search Bar --- */
+.shopee-search-wrapper {
+	background: transparent;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.shopee-search-bar {
+	width: 100%;
+	background: #fff;
+	border-radius: 4px;
+	overflow: hidden;
+	border: 2px solid #ee4d2d;
+}
+
+.shopee-input {
+	border: none;
+	outline: none;
+	padding: 10px 15px;
+	font-size: 15px;
+	width: 100%;
+}
+
+.shopee-btn {
+	background: #ee4d2d;
+	border: none;
+	color: #fff;
+	padding: 0 18px;
+	font-size: 18px;
+	transition: all 0.2s;
+}
+
+.shopee-btn:hover {
+	background: #d63d1c;
+}
+
+.shopee-search-suggestions a {
+	font-size: 13px;
+	text-decoration: none;
+	opacity: 0.9;
+	color: #fff;
+}
+
+.shopee-search-suggestions a:hover {
+	text-decoration: underline;
+	opacity: 1;
+}
+
+/* --- Icons màu trắng --- */
+.quick-links .quick-link-link {
+	color: #fff !important;
+}
+
+.quick-links .wishlist-count {
+	background: #fff;
+	color: #ee4d2d;
+	font-weight: bold;
+}
+
+/* --- Sticky effect --- */
+.active-sticky.sticky {
+	background-color: #ee4d2d !important;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+/* --- Dropdown My Account text color fix --- */
+.topbar-dropdown-menu {
+	background: #fff; /* nền trắng */
+	border: 1px solid #ddd;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.topbar-dropdown-menu .topbar-dropdown-nav-link {
+	color: #000 !important; /* chữ đen */
+	display: block;
+	padding: 8px 16px;
+	font-size: 14px;
+	text-decoration: none;
+}
+
+.topbar-dropdown-menu .topbar-dropdown-nav-link:hover {
+	background-color: #f5f5f5;
+	color: #ee4d2d !important; /* hover cam Shopee */
+}
+</style>
+</head>
+
+<body>
+
+	<div class="offcanvas offcanvas-start" id="offcanvasExample">
+		<div class="offcanvas-header">
+			<button type="button" class="btn-close text-reset"
+				data-bs-dismiss="offcanvas" aria-label="Close"></button>
+		</div>
+		<div class="offcanvas-body">
+
+			<ul class="topbar-nav-info nav">
+				<li class="topbar-nav-info-item"><span
+					class="ion-ios-location-outline"></span> Store Location</li>
+				<li class="topbar-nav-info-item"><span
+					class="ion-ios-email-outline"></span><a
+					href="mailto:support@demothemes.com">support@demothemes.com</a></li>
+			</ul>
+
+			<!-- offcanvas-form -->
+			<div class="header-serch-form header-serch-form-right">
+				<form th:action="@{/search}" method="get">
+					<input class="form-control" type="search" name="keyword"
+						placeholder="Search product...">
+					<button class="form-search-btn" type="submit">
+						<span class="ion-ios-search-strong"></span>
+					</button>
+				</form>
+			</div>
+		</div>
+	</div>
+   	<header>
+		<div
+			class="header-topbar topbar-default topbar-border-bottom d-none d-lg-block">
+			<div class="container">
+				<div class="row align-items-center">
+					<div class="col-sm-6">
+						<ul class="topbar-nav-info nav">
+							<li class="topbar-nav-info-item"><span
+								class="ion-ios-location-outline"></span> Store Location</li>
+							<li class="topbar-nav-info-item"><span
+								class="ion-ios-email-outline"></span><a
+								href="mailto:support@demothemes.com">support@demothemes.com</a></li>
+						</ul>
+					</div>
+					<div class="col-sm-6">
+						<nav class="simple-menu">
+							<ul class="topbar-nav nav justify-content-end">
+								<li class="topbar-nav-item"><a class="topbar-nav-link"
+									href="#">My Account</a> <!-- dropdown menu start -->
+									<ul class="topbar-dropdown-menu menu-position-right">
+										<li class="topbar-dropdown-item"><a
+											class="topbar-dropdown-nav-link" th:href="@{/account}">My
+												account</a></li>
+										<li class="topbar-dropdown-item"><a
+											class="topbar-dropdown-nav-link" th:href="@{/cart/}">Cart</a></li>
+										<li class="topbar-dropdown-item"><a
+											class="topbar-dropdown-nav-link" href="wishlist.html">Wishlist</a>
+										</li>
+										<li class="topbar-dropdown-item"><a
+											class="topbar-dropdown-nav-link" href="checkout.html">Checkout</a>
+										</li>
+									</ul> <!-- dropdown menu end --></li>
+							</ul>
+						</nav>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+	</header>
+    <div class="register-container">
+        <!-- Header -->
+      <!--   <div class="register-header">
+            <h1>🏪 Become a Seller</h1>
+            <p>Start your journey and reach millions of customers</p>
+        </div> -->
+
+        <!-- Form -->
+        <div class="register-form">
+            <form id="registerSellerForm">
+                <!-- Shop Information -->
+                <div class="form-section">
+                    <div class="section-title">Shop Information</div>
+                    
+                    <div class="form-group">
+                        <label>Shop Name *</label>
+                        <input type="text" name="shop.shopName" id="shopName" placeholder="Enter your shop name">
+                        <span class="text-danger" id="error-shopName"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="text" name="user.phoneNumber" th:value="${user.phoneNumber}" 
+                               th:readonly="${user.phoneNumber != null and user.phoneNumber != ''}"
+                               id="phoneNumber" placeholder="Enter your phone number">
+                        <span class="text-danger" id="error-phone"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Shop Description</label>
+                        <textarea name="shop.description" id="description" 
+                                  placeholder="Tell customers about your shop..."></textarea>
+                        <span class="text-danger" id="error-description"></span>
+                    </div>
+                </div>
+
+                <!-- Warehouse Address -->
+                <div class="form-section">
+                    <div class="section-title">Warehouse Address</div>
+                    
+                    <div class="address-grid">
+                        <div class="form-group">
+                            <label>Province/City *</label>
+                            <select id="provinceKho" name="address.provinceId">
+                                <option value="">Select Province</option>
+                            </select>
+                            <span class="text-danger" id="error-provinceId"></span>
+                            <input type="hidden" id="provinceName" name="address.provinceName">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>District *</label>
+                            <select id="districtKho" name="address.districtId" disabled>
+                                <option value="">Select District</option>
+                            </select>
+                            <span class="text-danger" id="error-districtId"></span>
+                            <input type="hidden" id="districtName" name="address.districtName">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Ward/Commune *</label>
+                            <select id="wardKho" name="address.wardCode" disabled>
+                                <option value="">Select Ward</option>
+                            </select>
+                            <span class="text-danger" id="error-wardCode"></span>
+                            <input type="hidden" id="wardName" name="address.wardName">
+                        </div>
+                        
+                        <div class="form-group address-street">
+                            <label>Street Address *</label>
+                            <input type="text" id="addressKho" name="address.street" 
+                                   placeholder="House number, street name">
+                            <span class="text-danger" id="error-street"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="submit-btn" type="submit">Register as Seller</button>
+            </form>
+        </div>
+    </div>
+
+	<!-- footer section start -->
+	<section class="news-letter-sectoin bg-dark">
+		<div class="container">
+			<div class="row g-0">
+				<div class="col-12">
+					<div class="border-bottom">
+						<div class="row align-items-center mb-n4">
+							<div class="col-lg-10 col-xl-9 mb-4">
+								<div class="news-letter-wrap">
+									<div class="news-letter-title">
+										<h3 class="title">Subscribe to Our Newsletter</h3>
+										<p>Sign up for our e-mail to get latest news.</p>
+									</div>
+
+									<form id="mc-form" class="news-letter-form" action="#">
+										<input id="mc-email" class="form-control" name="email"
+											type="email" placeholder="Your email address">
+										<button class="sign-up-btn" type="submit">Sign up</button>
+									</form>
+								</div>
+							</div>
+							<div class="col-lg-2 col-xl-3 mb-4">
+								<h3 class="social-title">Follow us on</h3>
+								<div class="social-links social-links-dark">
+									<a class="social-link facebook" href="#"><i
+										class="ion-social-facebook"></i></a> <a
+										class="social-link twitter" href="#"><i
+										class="ion-social-twitter"></i></a> <a class="social-link youtube"
+										href="#"><i class="ion-social-youtube"></i></a> <a
+										class="social-link instagram" href="#"><i
+										class="ion-social-instagram"></i></a> <a
+										class="social-link instagram" href="#"><i
+										class="ion-social-rss"></i></a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- footer start -->
+	<footer class="footer bg-dark">
+		<div class="container">
+			<div class="row mb-n4">
+				<div class="col-lg-3 col-sm-6 mb-4">
+					<div class="footer-widget">
+						<a class="footer-brand" href="/home"> <img
+							th:src="@{/client/assets/images/logo/logo-white.svg}"
+							alt="images_not_found">
+						</a> <span class="need-help">Need Help?</span>
+						<p>
+							<a href="mailto:support@demothemes.com">Support@demothemes.com</a>
+							<br> <a href="tel:0123456789">0123456789</a>
+
+						</p>
+					</div>
+				</div>
+				<div class="col-lg-3 col-sm-6 mb-4">
+					<div class="footer-widget">
+						<h4 class="title">Information</h4>
+						<ul class="footer-menu">
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="wishlist.html">Wishlist</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="contact-us.html">Contact us</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="about-us.html">About Us</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="privacy-policy.html">Privacy Policy</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="frequently.html">Frequently Questions</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="col-lg-3 col-sm-6 mb-4">
+					<div class="footer-widget">
+						<h4 class="title">Categories</h4>
+						<ul class="footer-menu">
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="#">Limes</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="#">Mangoes</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="#">Chickpea</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="#">Avocados</a></li>
+							<li class="footer-menu-items"><a class="footer-menu-link"
+								href="#">Cauliflower</a></li>
+						</ul>
+					</div>
+
+				</div>
+				<div class="col-lg-3 col-sm-6 mb-4">
+					<div class="footer-widget">
+						<h4 class="title">About Us</h4>
+						<p>We are a team of designers and developers that create high
+							quality Magento, Prestashop, Opencart.</p>
+						<p class="mb-0">Address: 4710-4890 Breckinridge St,
+							Fayettevill</p>
+					</div>
+
+				</div>
+			</div>
+		</div>
+
+		<div class="copy-right bg-dark">
+			<div class="container">
+				<div class="row g-0">
+					<div class="col-12">
+						<div class="border-top">
+							<div class="row mb-n4">
+								<div class="col-12 col-md-6 mb-4 order-last order-md-first">
+									<p class="text-center text-md-start">
+										&copy; <span id="currentYear"></span> Made With <i
+											class="ion-heart"></i> By <a href="https://hasthemes.com">HasThemes</a>
+										All Rights Reserved
+									</p>
+								</div>
+								<div class="col-12 col-md-6 mb-4">
+									<div class="payment text-center text-md-end">
+										<a href="#"> <img
+											th:src="@{/client/assets/images/logo/payment.png}"
+											alt="images_not_found">
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</footer>
+
+    <script th:src="@{/client/assets/js/vendor/jquery-3.6.0.min.js}"></script>
+
+	<script
+		th:src="@{/client/assets/js/vendor/jquery-migrate-3.3.2.min.js}"></script>
+	<script th:src="@{/client/assets/js/vendor/bootstrap.bundle.min.js}"></script>
+	<script th:src="@{/client/assets/js/vendor/modernizr-3.11.2.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/ajax-contact.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/jquery.waypoints.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/ajax-mailchimp.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/swiper-bundle.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/jquery-ui.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/scroll-up.js}"></script>
+	<script th:src="@{/client/assets/js/main.js}"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript">
+    $(document).ready(function () {
+        // Load provinces
+        function loadProvinces(selector) {
+            $.ajax({
+                url: "/api/ghn/provinces",
+                method: "GET",
+                dataType: "json",
+                success: function (data) {
+                    if (typeof data === "string") data = JSON.parse(data);
+                    let provinces = Array.isArray(data) ? data : data.data || [];
+                    let $select = $(selector);
+                    $select.empty().append('<option value="">Select Province</option>');
+                    provinces.forEach(p => {
+                        $select.append(`<option value="${p.ProvinceID}">${p.ProvinceName}</option>`);
+                    });
+                }
+            });
+        }
+
+        // Load districts
+        function loadDistricts(provinceId, selector) {
+            let $select = $(selector);
+            $select.empty().append('<option value="">Select District</option>').prop("disabled", true);
+            if (!provinceId) return;
+            $.ajax({
+                url: "/api/ghn/districts",
+                method: "POST",
+                dataType: "json",
+                data: { provinceId: provinceId },
+                success: function (data) {
+                    if (typeof data === "string") data = JSON.parse(data);
+                    let districts = Array.isArray(data) ? data : data.data || [];
+                    $select.empty().append('<option value="">Select District</option>');
+                    districts.forEach(d => {
+                        $select.append(`<option value="${d.DistrictID}">${d.DistrictName}</option>`);
+                    });
+                    $select.prop("disabled", false);
+                }
+            });
+        }
+
+        // Load wards
+        function loadWards(districtId, selector) {
+            let $select = $(selector);
+            $select.empty().append('<option value="">Select Ward</option>').prop("disabled", true);
+            if (!districtId) return;
+            $.ajax({
+                url: "/api/ghn/wards",
+                method: "POST",
+                dataType: "json",
+                data: { districtId: districtId },
+                success: function (data) {
+                    if (typeof data === "string") data = JSON.parse(data);
+                    let wards = Array.isArray(data) ? data : data.data || [];
+                    $select.empty().append('<option value="">Select Ward</option>');
+                    wards.forEach(w => {
+                        $select.append(`<option value="${w.WardCode}">${w.WardName}</option>`);
+                    });
+                    $select.prop("disabled", false);
+                }
+            });
+        }
+
+        loadProvinces("#provinceKho");
+
+        $("#provinceKho").change(function () {
+            let provinceId = $(this).val();
+            let provinceName = $("#provinceKho option:selected").text();
+            $("#provinceName").val(provinceName);
+            loadDistricts(provinceId, "#districtKho");
+            $("#wardKho").empty().append('<option value="">Select Ward</option>').prop("disabled", true);
+        });
+
+        $("#districtKho").change(function () {
+            let districtId = $(this).val();
+            let districtName = $("#districtKho option:selected").text();
+            $("#districtName").val(districtName);
+            loadWards(districtId, "#wardKho");
+        });
+
+        $("#wardKho").change(function () {
+            let wardName = $("#wardKho option:selected").text();
+            $("#wardName").val(wardName);
+        });
+
+        $("#registerSellerForm").on("submit", function (e) {
+            e.preventDefault();
+            $(".text-danger").text("");
+            
+            var data = {
+                user: {
+                    phoneNumber: $("#phoneNumber").val(),
+                },
+                shop: {
+                    shopName: $("#shopName").val(),
+                    description: $("#description").val()
+                },
+                address: {
+                    provinceId: $("#provinceKho").val(),
+                    districtId: $("#districtKho").val(),
+                    wardCode: $("#wardKho").val(),
+                    provinceName: $("#provinceName").val(),
+                    districtName: $("#districtName").val(),
+                    wardName: $("#wardName").val(),
+                    street: $("#addressKho").val()
+                }
+            };
+
+            $.ajax({
+                url: "/registerSeller/create",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(data),
+                success: function (res) {
+                    if (res.success) {
+                        window.location.href = res.redirectUrl;
+                    }
+                },
+                error: function (xhr) {
+                    var response = xhr.responseJSON;
+                    if (response && response.errors) {
+                        for (const key in response.errors) {
+                            if (key === "global") {
+                                $("#error-global").text(response.errors[key]);
+                            } else {
+                                $("#error-" + key).text(response.errors[key]);
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    });
+    </script>
+
+</body>
+</html>

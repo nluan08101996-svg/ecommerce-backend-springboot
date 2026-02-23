@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+
+<head>
+<title layout:fragment="title">Notifications</title>
+
+<link rel="stylesheet" th:href="@{/client/style/notificationStyle.css}" />
+
+<style>
+.noti-page {
+	padding: 24px 0;
+}
+
+.noti-card {
+	background: #fff;
+	border: 1px solid #eee;
+	border-radius: 6px;
+}
+
+.noti-card-header {
+	padding: 14px 16px;
+	border-bottom: 1px solid #eee;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.noti-tabs {
+	padding: 0 16px;
+	border-bottom: 1px solid #eee;
+	display: flex;
+	gap: 18px;
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.noti-tab {
+	padding: 12px 0;
+	color: #555;
+	text-decoration: none;
+	position: relative;
+	white-space: nowrap;
+}
+
+.noti-tab.active {
+	color: #ee4d2d;
+	font-weight: 600;
+}
+
+.noti-tab.active::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: -1px;
+	width: 100%;
+	height: 2px;
+	background: #ee4d2d;
+}
+
+/* ===== Type chips ===== */
+.type-tabs {
+	padding: 10px 16px;
+	border-bottom: 1px solid #eee;
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.type-chip {
+	padding: 6px 12px;
+	border: 1px solid #e5e5e5;
+	border-radius: 999px;
+	text-decoration: none;
+	color: #444;
+	background: #fff;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.type-chip:hover {
+	background: #f7f7f7;
+}
+
+.type-chip.active {
+	border-color: #ee4d2d;
+	color: #ee4d2d;
+	background: #fff3f0;
+	font-weight: 600;
+}
+
+.noti-list {
+	padding: 8px 0;
+}
+
+.noti-item {
+	display: flex;
+	gap: 12px;
+	padding: 14px 16px;
+	border-bottom: 1px solid #f1f1f1;
+}
+
+.noti-item:last-child {
+	border-bottom: none;
+}
+
+.noti-thumb {
+	width: 56px;
+	height: 56px;
+	border-radius: 8px;
+	background: #fff3f0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+}
+
+.noti-thumb i {
+	color: #ee4d2d;
+	font-size: 22px;
+}
+
+.noti-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.noti-title {
+	font-weight: 700;
+	color: #222;
+	margin-bottom: 4px;
+}
+
+.noti-content {
+	color: #555;
+}
+
+.noti-meta {
+	margin-top: 6px;
+	font-size: 12px;
+	color: #888;
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.noti-unread {
+	background: #fff8f6;
+}
+
+.noti-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-end;
+	margin-top: 10px;
+}
+
+.empty-state {
+	padding: 40px 16px;
+	text-align: center;
+	color: #777;
+}
+
+.empty-state .ico {
+	font-size: 38px;
+	opacity: .6;
+	margin-bottom: 8px;
+}
+
+.pagination-wrapper {
+	padding: 16px;
+	border-top: 1px solid #eee;
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content" class="noti-page">
+		<div class="container">
+			<div class="row g-3">
+				<!-- ✅ REMOVE LEFT SIDEBAR: only one column -->
+				<div class="col-12">
+					<div class="noti-card">
+
+						<!-- Header -->
+						<div class="noti-card-header">
+<div>
+<div class="fw-bold" style="font-size: 18px">Notification</div>
+<div class="text-muted" style="font-size: 13px">
+You have <b th:text="${unreadCount}">0</b> unread notifications
+</div>
+</div>
+
+<!-- (up to you) if the endpoint is ajax, this form can be changed to button + fetch.
+Here we keep the form, but change the action to the correct URL you are using -->
+<form th:action="@{/client/notifications/read-all}" method="post" class="m-0">
+<button type="submit" class="btn btn-sm btn-outline-secondary">
+Mark all as read</button>
+</form>
+</div>
+
+						<!-- Tabs (All / Unread) -->
+						<div class="noti-tabs">
+<a class="noti-tab"
+th:classappend="${tab == 'all'} ? ' active' : ''"
+th:href="@{/client/notifications(tab='all', type=${type}, page=0, size=${size})}">
+All </a> <a class="noti-tab"
+th:classappend="${tab == 'unread'} ? ' active' : ''"
+th:href="@{/client/notifications(tab='unread', type=${type}, page=0, size=${size})}">
+Unread <span class="badge bg-danger ms-1"
+th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span>
+</a>
+</div>
+
+<!-- ✅ Type Filter (render by JS from notification data) -->
+<div class="type-tabs" id="typeTabs">
+<!-- All types chip (JS will set active + build other chips) -->
+<a class="type-chip" id="chipAllTypes" href="#">All types</a>
+<!-- dynamic chips will be appended here -->
+</div>
+
+						<!-- List -->
+						<div class="noti-list"
+							th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+
+							<div class="noti-item" th:each="n : ${notifications}"
+								th:attr="data-type=${n.type}"
+								th:classappend="${n.isRead == false} ? ' noti-unread' : ''">
+
+								<div class="noti-thumb">
+									<i class="ion-ios-bell"></i>
+								</div>
+
+								<div class="noti-body">
+									<!-- optional: show type small -->
+<div class="noti-title">
+Notification <span class="text-muted"
+style="font-weight: 500; font-size: 12px"
+th:if="${n.type != null}"> - Type <span
+th:text="${n.type}">1</span>
+</span>
+</div>
+
+<div class="noti-content" th:utext="${n.content}">Content...</div>
+
+<div class="noti-meta">
+<div
+th:text="${n.createdAt != null ? #temporals.format(n.createdAt,'dd/MM/yyyy HH:mm') : ''}">
+22/12/2025 10:10</div>
+
+<a class="text-decoration-none"
+th:href="@{/client/notifications/open/{id}(id=${n.notificationId})}">
+View Details → </a>
+</div>
+
+									<div class="noti-actions" th:if="${n.isRead == false}">
+<form
+th:action="@{/client/notifications/read/{id}(id=${n.notificationId})}"
+method="post" class="m-0">
+<button type="submit" class="btn btn-sm btn-light border">
+Mark as read</button>
+</form>
+</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Empty -->
+						<div class="empty-state"
+th:if="${notifications == null or #lists.isEmpty(notifications)}">
+<div class="ico">📭</div>
+<div>No notifications yet</div>
+</div>
+
+						<!-- Pagination (keep current type when paging) -->
+						<div class="pagination-wrapper"
+							th:if="${totalPages != null and totalPages > 1}">
+							<ul class="pagination mb-0">
+								<li class="page-item"
+									th:classappend="${currentPage == 0} ? 'disabled'"><a
+									class="page-link"
+									th:href="@{/client/notifications(tab=${tab}, type=${type}, page=${currentPage - 1}, size=${size})}">
+										‹ </a></li>
+
+								<li class="page-item"
+									th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+									th:if="${i >= currentPage - 2 && i <= currentPage + 2}"
+									th:classappend="${i == currentPage} ? 'active'"><a
+									class="page-link"
+									th:href="@{/client/notifications(tab=${tab}, type=${type}, page=${i}, size=${size})}"
+									th:text="${i + 1}">1</a></li>
+
+								<li class="page-item"
+									th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+									<a class="page-link"
+									th:href="@{/client/notifications(tab=${tab}, type=${type}, page=${currentPage + 1}, size=${size})}">
+										› </a>
+								</li>
+							</ul>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+    (function () {
+      const typeTabs = document.getElementById("typeTabs");
+      const chipAll = document.getElementById("chipAllTypes");
+      if (!typeTabs || !chipAll) return;
+
+      // Read current query params
+      const url = new URL(window.location.href);
+      const params = url.searchParams;
+
+      const currentTab = params.get("tab") || "all";
+      const currentSize = params.get("size") || "20";
+      const currentType = params.get("type"); // null if not present
+
+      // Collect types from rendered notifications on this page
+      const items = document.querySelectorAll(".noti-item[data-type]");
+      const counts = new Map(); // type -> count
+
+      items.forEach(el => {
+        const t = el.getAttribute("data-type");
+        if (t === null || t === "" || t === "null") return;
+        const key = String(t);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+
+      // Build URL helper
+      function buildHref(typeValueOrNull) {
+        const u = new URL(window.location.href);
+        u.searchParams.set("tab", currentTab);
+        u.searchParams.set("page", "0");
+        u.searchParams.set("size", currentSize);
+
+        if (typeValueOrNull === null) {
+          u.searchParams.delete("type");
+        } else {
+          u.searchParams.set("type", String(typeValueOrNull));
+        }
+        return u.pathname + "?" + u.searchParams.toString();
+      }
+
+      // Setup "All types"
+      chipAll.href = buildHref(null);
+      if (currentType === null) chipAll.classList.add("active");
+      else chipAll.classList.remove("active");
+
+      // Remove old dynamic chips (if any)
+      [...typeTabs.querySelectorAll(".type-chip.dynamic")].forEach(x => x.remove());
+
+      // If no types, stop
+      if (counts.size === 0) return;
+
+      // Sort types numeric asc
+      const sortedTypes = [...counts.keys()].sort((a, b) => Number(a) - Number(b));
+
+      // Append chips: "Type X (N)"
+      sortedTypes.forEach(t => {
+        const a = document.createElement("a");
+        a.className = "type-chip dynamic";
+        a.href = buildHref(t);
+        a.textContent = `Type ${t} (${counts.get(t)})`;
+
+        if (currentType !== null && String(currentType) === String(t)) {
+          a.classList.add("active");
+        }
+        typeTabs.appendChild(a);
+      });
+    })();
+  </script>
+	</div>
+
+</body>
+</html>

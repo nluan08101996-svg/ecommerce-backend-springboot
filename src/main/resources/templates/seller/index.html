@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title th:text="${shop?.shopName} + ' - Shop'">Shop Page</title>
+
+<!-- Bootstrap 5.2.3 CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.min.css">
+
+<link rel="stylesheet" th:href="@{/client/style/shopStyle.css}" />
+</head>
+
+<body>
+	<div layout:fragment="content">
+
+		<div class="top-bar"></div>
+
+		<div class="container">
+
+			<!-- Shop Header Card -->
+			<div class="shop-header-card">
+				<div class="row align-items-center">
+					<div class="col-auto">
+						<img th:src="${shop?.logo}" th:alt="${shop?.shopName}"
+							class="shop-avatar">
+					</div>
+
+<div class="col">
+<h1 class="shop-title" th:text="${shop?.shopName}">Shop Name</h1>
+
+<div class="shop-status">
+<i class="bi bi-clock"></i> Online 30 minutes ago
+</div>
+
+<div class="shop-stats">
+<div class="shop-stat-item">
+<span class="shop-stat-label">Products</span> <span
+class="shop-stat-value" th:text="${totalProducts}">0</span>
+</div>
+
+<div class="shop-stat-item">
+<span class="shop-stat-label">Rating</span> <span
+class="shop-stat-value" th:text="${shop?.rating}">0</span>
+</div>
+
+<div class="shop-stat-item">
+<span class="shop-stat-label">Followers</span> <span
+class="shop-stat-value" th:text="${followers}">0</span>
+</div>
+
+<div class="shop-stat-item">
+<span class="shop-stat-label">Joined</span> <span
+class="shop-stat-value"
+th:text="${shop?.createdAt != null ? #temporals.format(shop.createdAt, 'MM/yyyy') : '—'}">
+01/2024 </span>
+</div>
+							<!-- (optional) followers nếu bạn muốn show -->
+							<!--
+                        <div class="shop-stat-item">
+                            <span class="shop-stat-label">Theo Dõi</span>
+                            <span class="shop-stat-value" th:text="${followers}">0</span>
+                        </div>
+                        -->
+						</div>
+					</div>
+
+					<!-- ACTIONS -->
+					<div class="col-auto">
+						<!-- Ẩn action nếu là chủ shop -->
+						<div class="d-flex gap-2" th:if="${!isOwnerShop}">
+
+							<!-- Chat -->
+							<a class="btn-shop-chat text-decoration-none"
+th:href="@{|/chat?shopId=${shop.shopId}|}"> <i
+class="bi bi-chat-dots"></i> <span>Chat Now</span>
+</a>
+
+<!-- Follow / Unfollow (regular submit) -->
+<form id="followFormShop"
+th:action="@{|/shop/${shop.shopId}/${following ? 'unfollow' : 'follow'}|}"
+method="post" class="m-0">
+
+<button id="btnFollowShop" type="submit"
+th:class="${following} ? 'btn-shop-follow is-following' : 'btn-shop-follow'">
+<i class="bi"
+th:classappend="${following} ? ' bi-check-lg' : ' bi-plus-lg'"></i>
+<span th:text="${following} ? 'Following' : 'Follow'">Follow</span>
+</button>
+</form>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- 🔴 SHOP NAV BAR – giống Shopee -->
+<!-- 			<div class="shop-nav-bar">
+				<div class="shop-nav-inner">
+					<a href="#shop-home" class="shop-nav-item active">Đạo</a> <a
+						href="#product-list" class="shop-nav-item">Sản phẩm</a> <a
+						href="javascript:void(0)" class="shop-nav-item d-none d-md-inline">iPad</a>
+					<a href="javascript:void(0)"
+						class="shop-nav-item d-none d-md-inline">AirPods</a> <a
+						href="javascript:void(0)" class="shop-nav-item d-none d-md-inline">iPhone</a>
+
+					<div class="shop-nav-more dropdown ms-auto">
+						<a class="shop-nav-item dropdown-toggle" href="#"
+							data-bs-toggle="dropdown">Thêm</a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" href="javascript:void(0)">Apple
+									Watch</a></li>
+							<li><a class="dropdown-item" href="javascript:void(0)">Mac</a></li>
+							<li><a class="dropdown-item" href="javascript:void(0)">Phụ
+									kiện</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+ -->
+			<!-- Voucher Section -->
+			<div class="voucher-section"
+				th:if="${coupons != null and !#lists.isEmpty(coupons)}">
+				<div class="voucher-header">
+<i class="bi bi-ticket-perforated-fill text-danger"></i> <span>Shop Discount Code</span>
+</div>
+
+				<div class="voucher-grid">
+<div class="voucher-card" th:each="coupon : ${coupons}">
+<div class="voucher-left">
+<div class="voucher-discount"
+th:text="${coupon.discountType == 'PERCENTAGE' ?
+'Discount ' + coupon.discountValue + '%' :
+'Discount ₫' + #numbers.formatDecimal(coupon.discountValue, 0, 'COMMA', 0, 'POINT')}">
+Discount ₫50k</div>
+
+<div class="voucher-condition"
+th:text="${'Minimum Order ₫' + #numbers.formatDecimal(coupon.minOrderAmount, 0, 'COMMA', 0, 'POINT')}">
+Minimum Order ₫0</div>
+
+<div class="voucher-code" th:text="${coupon.code}">FREESHIP50K</div>
+</div>
+
+<div class="voucher-right">
+<button class="voucher-save-btn" type="button"
+onclick="collectVoucher(this)">Save</button>
+<div class="voucher-expiry"
+th:text="${coupon.endDate != null ? 'Expiry: ' + #temporals.format(coupon.endDate, 'dd.MM.yyyy') : 'Expiry: —'}">
+Expiry: 31.12.2025</div>
+</div>
+</div>
+</div>
+			</div>
+
+			<!-- Search and Sort Bar -->
+			<div class="search-sort-bar">
+				<span class="sort-label">Sort by</span> <a class="sort-btn"
+th:classappend="${sort == 'popular' or sort == null} ? ' active' : ''"
+th:href="@{/shop/{id}(id=${shop?.shopId}, page=0, size=${size}, search=${search}, sort='popular')}">
+Popular </a> <a class="sort-btn"
+th:classappend="${sort == 'newest'} ? ' active' : ''"
+th:href="@{/shop/{id}(id=${shop?.shopId}, page=0, size=${size}, search=${search}, sort='newest')}">
+Newest </a> <a class="sort-btn"
+th:classappend="${sort == 'best'} ? ' active' : ''"
+th:href="@{/shop/{id}(id=${shop?.shopId}, page=0, size=${size}, search=${search}, sort='best')}">
+Best Selling </a> <a class="sort-btn"
+th:classappend="${sort == 'price_asc' or sort == 'price_desc'} ? ' active' : ''"
+th:href="@{/shop/{id}(id=${shop?.shopId}, page=0, size=${size}, search=${search},
+sort=${sort == 'price_asc' ? 'price_desc' : 'price_asc'})}">
+Price <i class="bi bi-chevron-down ms-1"></i>
+</a>
+
+				<form class="ms-auto search-input-group" style="width: 300px;"
+					th:action="@{/shop/{id}(id=${shop?.shopId})}" method="get">
+					<input type="hidden" name="page" value="0"> <input
+						type="hidden" name="size" th:value="${size}"> <input
+						type="hidden" name="sort" th:value="${sort}"> <input
+					type="text" name="search" placeholder="Search in shop"
+						th:value="${search}">
+					<button type="submit">
+						<i class="bi bi-search"></i>
+					</button>
+				</form>
+			</div>
+
+			<!-- Products Grid -->
+			<div class="products-grid" id="product-list"
+				th:if="${products != null and !#lists.isEmpty(products)}">
+
+				<div th:each="product : ${products}">
+					<a th:href="@{/productdetails/{id}(id=${product.productID})}"
+						class="text-decoration-none">
+						<div class="product-card">
+							<div class="product-image-wrapper">
+
+								<img th:if="${product.image != null}"
+									th:src="@{'/uploads/' + ${product.image}}"
+									th:alt="${product.productName}"
+									th:attr="onerror=|this.src='@{/images/no-image.png}'|"> <img
+									th:if="${product.image == null}"
+									th:src="@{/images/no-image.png}"
+									th:alt="${product.productName}"> <span
+									class="flash-sale-badge"
+									th:if="${flashSaleMap != null and flashSaleMap[product.productID] != null}">
+									Flash Sale </span>
+							</div>
+
+							<div class="product-info">
+								<div class="product-name" th:text="${product.productName}">Tên
+									sản phẩm</div>
+
+								<div class="product-price-row">
+									<span class="product-price"> <span
+										class="product-price-unit">₫</span> <span
+										th:text="${#numbers.formatDecimal(
+                                                    (priceMap != null and priceMap[product.productID] != null) ? priceMap[product.productID] : 0,
+                                                    0, 'COMMA', 0, 'POINT')}">0</span>
+									</span>
+								</div>
+
+								<div class="product-bottom">
+									<div class="product-rating">
+										<i class="bi bi-star-fill"></i> <span
+											th:text="${product.avgRating ?: '5.0'}">5.0</span>
+									</div>
+
+									<div class="product-sold"
+										th:text="'Đã bán ' + ${product.soldCount ?: 0}">Đã bán 0
+									</div>
+								</div>
+							</div>
+						</div>
+					</a>
+				</div>
+			</div>
+
+			<div class="empty-state"
+				th:if="${products == null or #lists.isEmpty(products)}">
+				<i class="bi bi-inbox"></i>
+				<p>No products found</p>
+			</div>
+
+			<!-- Pagination -->
+			<div class="pagination-wrapper"
+				th:if="${totalPages != null and totalPages > 1}">
+				<ul class="pagination">
+					<li class="page-item"
+						th:classappend="${currentPage == 0} ? 'disabled'"><a
+						class="page-link"
+						th:href="@{/shop/{id}(id=${shop?.shopId}, page=${currentPage - 1}, size=${size}, search=${search}, sort=${sort})}"
+						aria-label="Previous"> <i class="bi bi-chevron-left"></i>
+					</a></li>
+
+					<li class="page-item"
+						th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+						th:if="${i >= currentPage - 2 && i <= currentPage + 2}"
+						th:classappend="${i == currentPage} ? 'active'"><a
+						class="page-link"
+						th:href="@{/shop/{id}(id=${shop?.shopId}, page=${i}, size=${size}, search=${search}, sort=${sort})}"
+						th:text="${i + 1}">1</a></li>
+
+					<li class="page-item"
+						th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+						<a class="page-link"
+						th:href="@{/shop/{id}(id=${shop?.shopId}, page=${currentPage + 1}, size=${size}, search=${search}, sort=${sort})}"
+						aria-label="Next"> <i class="bi bi-chevron-right"></i>
+					</a>
+					</li>
+				</ul>
+			</div>
+
+		</div>
+
+		<div style="height: 50px;"></div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script
+			src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+		<!-- login flag (giống trang kia) -->
+		<script type="text/javascript" th:inline="javascript">
+        let roles = /*[[${session.roles}]]*/ null;
+        let isLoggedIn = roles != null;
+    </script>
+
+		<script>
+        document.querySelectorAll('.shop-nav-item').forEach(function (item) {
+            item.addEventListener('click', function () {
+                document.querySelectorAll('.shop-nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function collectVoucher(btn) {
+            if (btn.textContent.trim() === 'Save') {
+                btn.textContent = 'Saved';
+                btn.style.background = '#26aa99';
+            }
+        }
+    </script>
+
+		<!-- =========================
+         FOLLOW BTN (Shop) - require login + redirect /login
+         ========================= -->
+		<script th:inline="javascript">
+        (function () {
+            const form = document.getElementById('followFormShop');
+            const btn  = document.getElementById('btnFollowShop');
+            if (!form || !btn) return;
+
+            const COOLDOWN_MS = 3000;
+            const KEY = 'follow_shop_btn_last_click';
+
+            let submitting = false;
+
+            const setLoading = (loading) => {
+                if (loading) {
+                    btn.disabled = true;
+                    btn.dataset.originalText = btn.dataset.originalText || btn.innerText;
+                    btn.innerText = 'Processing...';
+                } else {
+                    btn.disabled = false;
+                    btn.innerText = btn.dataset.originalText || btn.innerText;
+                }
+            };
+
+            const getLastClick = () => {
+                const v = window.sessionStorage.getItem(KEY);
+                const n = v ? parseInt(v, 10) : 0;
+                return Number.isFinite(n) ? n : 0;
+            };
+            const setLastClick = (t) => window.sessionStorage.setItem(KEY, String(t));
+
+            form.addEventListener('submit', function (e) {
+                // require login
+                if (!isLoggedIn) {
+                    e.preventDefault();
+                    alert('You need to log in to follow the shop.');
+
+                    const redirectUrl = encodeURIComponent(window.location.pathname + window.location.search);
+                    window.location.href = '/login?redirect=' + redirectUrl;
+                    return;
+                }
+
+                // client cooldown
+                const now = Date.now();
+                const last = getLastClick();
+                const diff = now - last;
+                if (diff < COOLDOWN_MS) {
+                    e.preventDefault();
+                    const retry = Math.ceil((COOLDOWN_MS - diff) / 1000);
+                    alert('You are acting too quickly. Please try again in ' + retry + 's.');
+                    return;
+                }
+                setLastClick(now);
+
+                // double-submit lock
+                if (submitting) {
+                    e.preventDefault();
+                    return;
+                }
+                submitting = true;
+
+                // normal submit
+                setLoading(true);
+            });
+        })();
+    </script>
+	</div>
+
+</body>
+</html>

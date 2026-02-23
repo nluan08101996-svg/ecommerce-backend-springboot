@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<meta charset="UTF-8">
+<title layout:fragment="title">Seller Chat</title>
+
+<style>
+/* ===================== SELLER CHAT - FULL CSS (FIXED) ===================== */
+
+/* ===== Layout (IMPORTANT) ===== */
+.chat-app-wrapper{
+  height: calc(100vh - 140px);
+  min-height: 520px;
+  overflow: visible !important;
+}
+
+.chat-row{ height: 100% !important; }
+
+/* mỗi col phải flex-column để con stretch */
+.chat-col{
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+}
+
+/* ================= LEFT (Sidebar) ================= */
+.chat-list-wrapper{
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border-right: 1px solid rgba(0,0,0,.08);
+  background:#fff;
+}
+
+.chat-list-wrapper .sidebar-spacer{
+  padding: 10px 12px !important;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+/* template hay set padding 30px ở input-group */
+.input-group.chat-search-input{
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.chat-search-input .form-control{
+  height: 40px !important;
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+}
+
+/* list scroll */
+.chat-list-item-wrapper{
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+}
+
+/* list item */
+.list-item{
+  display:flex;
+  gap:12px;
+  padding:12px 14px;
+  cursor:pointer;
+  border-bottom:1px solid rgba(0,0,0,.06);
+  transition:.15s;
+}
+.list-item:hover{ background:#f8f9fb; }
+.list-item.active{ background:#eef4ff; }
+
+.profile-image{ position:relative; flex:0 0 auto; }
+.profile-image img{
+  width:44px; height:44px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#f1f3f5;
+}
+
+.unread-dot{
+  position:absolute;
+  top:-6px; right:-6px;
+  min-width:18px; height:18px;
+  padding:0 6px;
+  border-radius:999px;
+  background:#ff3b30;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 10px rgba(255,59,48,.25);
+}
+
+.conv-meta{ flex:1; min-width:0; }
+.conv-top{ display:flex; justify-content:space-between; gap:10px; }
+.user-name{
+  margin:0;
+  font-size:14px;
+  font-weight:800;
+  color:#111;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.chat-time{
+  margin:0;
+  font-size:12px;
+  color:#8b949e;
+  flex:0 0 auto;
+}
+.chat-text{
+  margin:6px 0 0;
+  font-size:13px;
+  color:#57606a;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ================= CENTER ================= */
+.chat-main{
+  position: relative;
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  overflow:hidden !important;
+  background:#fff;
+}
+
+/* messages scroll */
+.chat-container-wrapper{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  padding:16px !important;
+  padding-bottom:120px !important; /* chừa chỗ input */
+}
+
+/* message rows */
+.msg-row{
+  display:flex;
+  gap:10px;
+  margin:12px 0;
+  align-items:flex-end;
+}
+.msg-row.incoming{ justify-content:flex-start; }
+.msg-row.outgoing{ justify-content:flex-end; }
+
+.msg-avatar{
+  width:32px; height:32px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:0 0 32px;
+  background:#f1f3f5;
+}
+
+.msg-body{
+  display:flex;
+  flex-direction:column;
+  max-width:70%;
+}
+.msg-name{
+  font-size:12px;
+  color:#8b949e;
+  margin:0 0 4px 0;
+}
+.msg-bubble{
+  padding:10px 12px;
+  border-radius:14px;
+  word-break:break-word;
+  box-shadow:0 8px 24px rgba(16,24,40,.06);
+}
+.incoming .msg-bubble{
+  background:#f1f3f5;
+  color:#111;
+  border-top-left-radius:8px;
+}
+.outgoing .msg-bubble{
+  background:#6f00ff;
+  color:#fff;
+  border-top-right-radius:8px;
+}
+.msg-time{
+  font-size:11px;
+  color:#9aa0a6;
+  margin-top:4px;
+}
+.outgoing .msg-body{ align-items:flex-end; }
+.outgoing .msg-time{ text-align:right; width:100%; }
+
+/* input absolute bottom */
+.chat-text-field{
+  position:absolute !important;
+  left:0; right:0; bottom:0;
+  z-index:20 !important;
+  background:#fff;
+  border-top:1px solid rgba(0,0,0,.06);
+  padding:12px 16px !important;
+  box-shadow:0 -6px 18px rgba(0,0,0,.10);
+}
+
+.chat-text-field .form-control{
+  height:42px !important;
+  font-size:14px !important;
+}
+.chat-text-field .input-group-text{ background:#fff !important; }
+
+/* preview */
+.upload-preview img, .upload-preview video{
+  max-width:240px;
+  border-radius:12px;
+  display:block;
+  margin-top:8px;
+}
+.upload-preview .remove{
+  cursor:pointer;
+  color:#dc3545;
+  font-size:13px;
+  display:inline-block;
+  margin-top:6px;
+}
+#adminUploadPreview.upload-preview{
+  max-height:140px;
+  overflow:auto;
+  padding-top:6px;
+}
+
+/* emoji popup */
+.emoji-popup{
+  display:none;
+  position:absolute;
+  bottom:70px;
+  left:16px;
+  width:250px;
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:10px;
+  padding:10px;
+  box-shadow:0 4px 12px rgba(0,0,0,.12);
+  z-index:9999 !important;
+  grid-template-columns:repeat(8,30px);
+  gap:6px;
+}
+.emoji-popup span{ cursor:pointer; font-size:20px; }
+
+/* scrollbar nice */
+.chat-container-wrapper::-webkit-scrollbar{ width:8px; }
+.chat-container-wrapper::-webkit-scrollbar-thumb{
+  background: rgba(0,0,0,.12);
+  border-radius: 10px;
+}
+.chat-container-wrapper::-webkit-scrollbar-track{
+  background: rgba(0,0,0,.04);
+}
+</style>
+</head>
+
+<body>
+<div layout:fragment="content">
+  <div class="content-wrapper">
+    <div class="page-header">
+      <h3 class="page-title">Chats with Buyers</h3>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card chat-app-wrapper">
+          <div class="row mx-0 chat-row">
+
+            <!-- LEFT -->
+            <div class="col-lg-3 col-md-4 px-0 chat-list-wrapper chat-col">
+              <div class="sidebar-spacer">
+                <div class="input-group chat-search-input">
+                  <input id="chatSearchInput" type="text" class="form-control" placeholder="Search Chats">
+                </div>
+              </div>
+
+              <div id="conversationList" class="chat-list-item-wrapper"></div>
+
+              <div class="sidebar-spacer">
+                <button class="btn btn-block btn-success py-3" type="button" id="chatWithAdminButton">
+                  Chat with Admin
+                </button>
+              </div>
+            </div>
+
+            <!-- CENTER -->
+            <div class="col-lg-6 col-md-8 px-0 chat-col">
+              <div class="chat-main">
+
+                <div id="chatContainer" class="chat-container-wrapper">
+                  <p class="text-muted text-center mt-4" id="chatEmptyHint">
+                    Select a conversation to start chatting.
+                  </p>
+                </div>
+
+                <div class="chat-text-field position-relative">
+                  <form id="chatForm" action="javascript:void(0);">
+                    <div class="input-group">
+                      <div class="input-group-prepend">
+                        <button type="button" class="input-group-text" tabindex="-1" id="emojiButton">
+                          <i class="mdi mdi-emoticon-happy-outline icon-sm"></i>
+                        </button>
+                      </div>
+
+                      <input id="chatMessageInput" type="text" class="form-control"
+                             placeholder="Type a message here" autocomplete="off">
+
+                      <div class="input-group-append">
+                        <button type="button" class="input-group-text" tabindex="-1" id="btnChatAttachBottom">
+                          <i class="mdi mdi-paperclip icon-sm"></i>
+                        </button>
+                      </div>
+
+                      <div class="input-group-append">
+                        <button type="submit" class="input-group-text">
+                          <i class="mdi mdi-send icon-sm"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- file input MUST exist -->
+                    <input type="file" id="chatFileInputAdmin" accept="image/*,video/*" style="display:none;">
+                  </form>
+
+                  <div id="adminUploadPreview" class="mt-2"></div>
+
+                  <div class="emoji-popup" id="emojiPopup">
+                    <span>😊</span><span>😂</span><span>😍</span><span>😎</span>
+                    <span>😢</span><span>😱</span><span>🥺</span><span>❤️</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="col-lg-3 d-none d-lg-block px-0 chat-col">
+              <div class="p-4">
+                <h5 class="font-weight-medium text-dark mb-2">Conversation Info</h5>
+                <p class="text-muted mb-1">This panel can show extra info about buyer/order.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div layout:fragment="scripts">
+  <script th:inline="javascript">
+    const CURRENT_USER_ID = /*[[${session.userId}]]*/ null;
+  </script>
+
+  <script>
+    (function () {
+      const conversationListEl = document.getElementById('conversationList');
+      const chatContainerEl = document.getElementById('chatContainer');
+      const chatEmptyHintEl = document.getElementById('chatEmptyHint');
+
+      const chatForm = document.getElementById('chatForm');
+      const chatMessageInput = document.getElementById('chatMessageInput');
+      const searchInput = document.getElementById('chatSearchInput');
+
+      const fileInput = document.getElementById('chatFileInputAdmin');
+      const btnAttach = document.getElementById('btnChatAttachBottom');
+
+      const previewEl = document.getElementById('adminUploadPreview');
+      const btnChatWithAdmin = document.getElementById('chatWithAdminButton');
+
+      const emojiButton = document.getElementById('emojiButton');
+      const emojiPopup = document.getElementById('emojiPopup');
+
+      let conversations = [];
+      let filtered = [];
+      let currentConversationId = null;
+      let lastMessageTime = null;
+      let pollInterval = null;
+
+      function scrollToBottom(){ chatContainerEl.scrollTop = chatContainerEl.scrollHeight; }
+      function clearPolling(){ if(pollInterval){ clearInterval(pollInterval); pollInterval = null; } }
+
+      function formatTime(iso){
+        if(!iso) return '';
+        const d = new Date(iso);
+        return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+      }
+      function formatShortDateTime(iso){
+        if(!iso) return '';
+        const d = new Date(iso);
+        const day = String(d.getDate()).padStart(2,'0');
+        const month = String(d.getMonth()+1).padStart(2,'0');
+        const hh = String(d.getHours()).padStart(2,'0');
+        const mm = String(d.getMinutes()).padStart(2,'0');
+        return `${day}/${month} ${hh}:${mm}`;
+      }
+      function escapeHtml(str){
+        if(!str) return '';
+        return str.replace(/[&<>"']/g, c => ({
+          '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[c]));
+      }
+      function safeAvatar(url){
+        if(!url || url === 'NULL' || (typeof url === 'string' && url.trim() === '')){
+          return '/uploads/images/noimage.png';
+        }
+        return '/uploads/profile/' + url;
+      }
+
+      /* ===== Sidebar render ===== */
+      function renderConversations(list){
+        conversationListEl.innerHTML = '';
+
+        if(!list || list.length === 0){
+          conversationListEl.innerHTML = '<p class="text-muted text-center mt-3">No conversations yet.</p>';
+          return;
+        }
+
+        list.forEach(conv => {
+          const item = document.createElement('div');
+          item.className = 'list-item';
+          item.dataset.conversationId = conv.conversationId;
+
+          item.innerHTML = `
+            <div class="profile-image">
+              <img src="${safeAvatar(conv.avatarUrl)}" alt="avatar">
+              ${conv.unreadCount > 0 ? `<div class="unread-dot">${conv.unreadCount}</div>` : ``}
+            </div>
+            <div class="conv-meta">
+              <div class="conv-top">
+                <p class="user-name">${escapeHtml(conv.title || 'User')}</p>
+                <p class="chat-time">${formatShortDateTime(conv.lastMessageAt)}</p>
+              </div>
+              <p class="chat-text">${escapeHtml(conv.lastMessagePreview || 'Click to view messages')}</p>
+            </div>
+          `;
+
+          item.addEventListener('click', async () => {
+            // remove unread dot immediately
+            const dot = item.querySelector('.unread-dot');
+            if(dot) dot.remove();
+            conv.unreadCount = 0;
+
+            // active UI
+            document.querySelectorAll('#conversationList .list-item')
+              .forEach(li => li.classList.remove('active'));
+            item.classList.add('active');
+
+            await selectConversation(conv.conversationId);
+          });
+
+          conversationListEl.appendChild(item);
+        });
+      }
+
+      function filterConversations(keyword){
+        if(!keyword) filtered = conversations.slice();
+        else{
+          const lower = keyword.toLowerCase();
+          filtered = conversations.filter(c =>
+            String(c.conversationId).includes(lower) ||
+            (c.title && c.title.toLowerCase().includes(lower)) ||
+            (c.lastMessagePreview && c.lastMessagePreview.toLowerCase().includes(lower))
+          );
+        }
+        renderConversations(filtered);
+      }
+
+      async function loadConversations(){
+        try{
+          const resp = await fetch('/chat/list/buyer-seller', { headers:{ 'Accept':'application/json' }});
+          const json = await resp.json();
+          if(!json.success){
+            conversationListEl.innerHTML = '<p class="text-danger text-center mt-3">Cannot load conversations.</p>';
+            return;
+          }
+          conversations = json.data || [];
+          filtered = conversations.slice();
+          renderConversations(filtered);
+        }catch(e){
+          conversationListEl.innerHTML = '<p class="text-danger text-center mt-3">Error loading conversations.</p>';
+        }
+      }
+
+      /* ===== Messages ===== */
+      function renderMessages(messages){
+        if(!Array.isArray(messages) || messages.length === 0) return;
+        if(chatEmptyHintEl) chatEmptyHintEl.style.display = 'none';
+
+        messages.forEach(msg => {
+          const isMine = Number(msg.senderId) === Number(CURRENT_USER_ID);
+
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (isMine ? 'outgoing' : 'incoming');
+
+          let html = '';
+          if(!isMine){
+            html += `<img class="msg-avatar" src="${safeAvatar(msg.senderAvatarUrl)}" alt="avatar">`;
+          }
+
+          html += `<div class="msg-body">`;
+          if(!isMine){
+            html += `<p class="msg-name">${escapeHtml(msg.senderName || 'User')}</p>`;
+          }
+
+          html += `<div class="msg-bubble">`;
+
+          if(msg.content){
+            html += `<div>${escapeHtml(msg.content)}</div>`;
+          }
+
+          if(msg.mediaUrl){
+            const src = msg.mediaUrl.startsWith('/') ? msg.mediaUrl : ('/uploads/chat/' + msg.mediaUrl);
+            if(msg.mediaType === 2){
+              html += `
+                <video controls playsinline style="max-width:240px;border-radius:12px;display:block;margin-top:8px;">
+                  <source src="${src}">
+                </video>`;
+            }else{
+              html += `<img src="${src}" alt="image" style="max-width:240px;border-radius:12px;display:block;margin-top:8px;">`;
+            }
+          }
+
+          html += `</div>`;
+          html += `<div class="msg-time">${formatTime(msg.createdAt)}</div>`;
+          html += `</div>`;
+
+          row.innerHTML = html;
+          chatContainerEl.appendChild(row);
+
+          lastMessageTime = msg.createdAt;
+        });
+
+        scrollToBottom();
+      }
+
+      async function loadMessages(conversationId){
+        chatContainerEl.innerHTML = '';
+        if(chatEmptyHintEl) chatEmptyHintEl.style.display = 'block';
+        lastMessageTime = null;
+
+        const resp = await fetch(`/chat/${conversationId}/messages`, { headers:{ 'Accept':'application/json' }});
+        const json = await resp.json();
+
+        if(json.success && Array.isArray(json.data) && json.data.length > 0){
+          renderMessages(json.data);
+        }else{
+          if(chatEmptyHintEl) chatEmptyHintEl.style.display = 'none';
+          chatContainerEl.innerHTML = `<p class="text-muted text-center mt-4">No messages yet.</p>`;
+        }
+      }
+
+      function startPolling(){
+        clearPolling();
+        if(!currentConversationId) return;
+
+        pollInterval = setInterval(async () => {
+          try{
+            const after = lastMessageTime ? encodeURIComponent(lastMessageTime) : '';
+            const url = after
+              ? `/chat/${currentConversationId}/messages/new?after=${after}`
+              : `/chat/${currentConversationId}/messages/new`;
+
+            const resp = await fetch(url, { headers:{ 'Accept':'application/json' }});
+            const json = await resp.json();
+            if(json.success && Array.isArray(json.data) && json.data.length > 0){
+              renderMessages(json.data);
+            }
+          }catch(e){}
+        }, 2500);
+      }
+
+      async function selectConversation(conversationId){
+        if(!conversationId) return;
+        currentConversationId = conversationId;
+        clearPolling();
+        await loadMessages(conversationId);
+        startPolling();
+      }
+
+      /* ===== Send message ===== */
+      async function sendMessage(e){
+        e.preventDefault();
+
+        const content = chatMessageInput.value.trim();
+        const file = fileInput?.files?.[0] || null;
+
+        if(!currentConversationId) return;
+        if(!content && !file) return;
+
+        const form = new FormData();
+        if(content) form.append('content', content);
+        if(file) form.append('mediaFile', file);
+
+        const resp = await fetch(`/chat/${currentConversationId}/send`, { method:'POST', body: form });
+        const json = await resp.json();
+
+        if(!resp.ok || !json.success){
+          alert(json.message || 'Send failed');
+          return;
+        }
+
+        renderMessages([json.data]);
+
+        chatMessageInput.value = '';
+        if(fileInput) fileInput.value = '';
+        if(previewEl) previewEl.innerHTML = '';
+      }
+
+      /* ===== Attach & preview ===== */
+      function renderPreview(file){
+        if(!previewEl) return;
+        previewEl.classList.add('upload-preview');
+        previewEl.innerHTML = '';
+        if(!file) return;
+
+        const url = URL.createObjectURL(file);
+        if(file.type.startsWith('image/')) previewEl.innerHTML = `<img src="${url}" alt="preview">`;
+        else if(file.type.startsWith('video/')) previewEl.innerHTML = `<video src="${url}" controls playsinline></video>`;
+
+        const rm = document.createElement('span');
+        rm.className = 'remove';
+        rm.textContent = 'Remove attachment';
+        rm.onclick = () => { fileInput.value = ''; previewEl.innerHTML = ''; };
+        previewEl.appendChild(rm);
+      }
+
+      /* ===== Emoji ===== */
+      if(emojiButton && emojiPopup){
+        emojiButton.addEventListener('click', () => {
+          emojiPopup.style.display = (emojiPopup.style.display === 'grid') ? 'none' : 'grid';
+        });
+
+        emojiPopup.querySelectorAll('span').forEach(sp => {
+          sp.addEventListener('click', () => {
+            chatMessageInput.value += sp.textContent;
+            emojiPopup.style.display = 'none';
+            chatMessageInput.focus();
+          });
+        });
+
+        document.addEventListener('click', (evt) => {
+          if(!emojiButton.contains(evt.target) && !emojiPopup.contains(evt.target)){
+            emojiPopup.style.display = 'none';
+          }
+        });
+      }
+
+      /* ===== Wire events ===== */
+      if(chatForm) chatForm.addEventListener('submit', sendMessage);
+      if(searchInput) searchInput.addEventListener('input', function(){ filterConversations(this.value); });
+      if(btnAttach && fileInput) btnAttach.addEventListener('click', () => fileInput.click());
+      if(fileInput) fileInput.addEventListener('change', () => renderPreview(fileInput.files?.[0]));
+
+      // chat with admin
+      if(btnChatWithAdmin){
+        btnChatWithAdmin.addEventListener('click', async () => {
+          const resp = await fetch('/chat/start/seller-admin', { method:'POST', headers:{ 'Accept':'application/json' }});
+          const json = await resp.json();
+          if(!resp.ok || !json.success) return alert(json.message || 'Cannot start admin chat');
+
+          const conversationId = json.data.conversationId;
+          await loadConversations();
+          await selectConversation(conversationId);
+        });
+      }
+
+      /* Init */
+      loadConversations();
+    })();
+  </script>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title layout:fragment="title">My Vouchers</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+:root {
+	--sp-orange: #ee4d2d;
+	--sp-orange2: #ff7337;
+	--sp-bg: #f5f5f5;
+	--sp-card: #ffffff;
+	--sp-text: #111827;
+	--sp-muted: #6b7280;
+	--sp-border: #e5e7eb;
+	--sp-chip: #fff4f2;
+}
+
+.cp-page {
+	background: var(--sp-bg);
+}
+
+.cp-hero {
+	background: linear-gradient(135deg, var(--sp-orange), var(--sp-orange2));
+	color: #fff;
+	border-radius: 16px;
+	padding: 16px 16px;
+	box-shadow: 0 10px 25px rgba(238, 77, 45, .18);
+}
+
+.cp-hero h3 {
+	margin: 0;
+	font-weight: 800;
+	letter-spacing: .2px;
+}
+
+.cp-hero .sub {
+	opacity: .95;
+	margin-top: 4px;
+}
+
+.cp-wrap {
+	background: var(--sp-card);
+	border: 1px solid var(--sp-border);
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+}
+
+.cp-tabs {
+	display: flex;
+	gap: 10px;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--sp-border);
+	background: linear-gradient(180deg, #fff, #fafbff);
+	flex-wrap: wrap;
+}
+
+.cp-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: .5rem .9rem;
+	border-radius: 999px;
+	border: 1px solid var(--sp-border);
+	background: #fff;
+	color: var(--sp-text);
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.cp-tab.active {
+	background: var(--sp-orange);
+	border-color: var(--sp-orange);
+	color: #fff;
+}
+
+.cp-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 8px;
+	border-radius: 999px;
+	font-size: .8rem;
+	font-weight: 800;
+	background: rgba(255, 255, 255, .22);
+	border: 1px solid rgba(255, 255, 255, .28);
+	color: #fff;
+}
+
+.cp-tab:not(.active) .cp-badge {
+	background: var(--sp-chip);
+	border-color: rgba(238, 77, 45, .25);
+	color: var(--sp-orange);
+}
+
+.cp-toolbar {
+	padding: 14px 14px;
+	border-bottom: 1px solid var(--sp-border);
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.cp-search {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.cp-search input {
+	border: 1px solid #cbd5e1;
+	border-radius: 12px;
+	padding: .55rem .75rem;
+	min-width: 260px;
+	outline: none;
+}
+
+.cp-search input:focus {
+	border-color: var(--sp-orange);
+	box-shadow: none;
+}
+
+.btn-sp {
+	background: var(--sp-orange);
+	border-color: var(--sp-orange);
+	color: #fff;
+	font-weight: 800;
+	border-radius: 12px;
+	padding: .55rem .9rem;
+}
+
+.btn-sp:hover {
+	background: #d63f24;
+	border-color: #d63f24;
+	color: #fff;
+}
+
+.btn-sp-outline {
+	background: #fff;
+	border: 1px solid var(--sp-border);
+	color: var(--sp-text);
+	font-weight: 800;
+	border-radius: 12px;
+	padding: .55rem .9rem;
+}
+
+/* Voucher card */
+.voucher {
+	border: 1px solid var(--sp-border);
+	border-radius: 16px;
+	overflow: hidden;
+	background: #fff;
+	box-shadow: 0 8px 18px rgba(15, 23, 42, .06);
+	height: 100%;
+	display: flex;
+}
+
+.voucher-left {
+	width: 130px;
+	background: linear-gradient(135deg, var(--sp-orange), var(--sp-orange2));
+	color: #fff;
+	padding: 14px 12px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	position: relative;
+}
+
+.voucher-left:before, .voucher-left:after {
+	content: "";
+	position: absolute;
+	right: -10px;
+	width: 20px;
+	height: 20px;
+	border-radius: 999px;
+	background: var(--sp-bg);
+	border: 1px solid var(--sp-border);
+}
+
+.voucher-left:before {
+	top: 18px;
+}
+
+.voucher-left:after {
+	bottom: 18px;
+}
+
+.v-title {
+	font-weight: 900;
+	line-height: 1.1;
+	margin: 0;
+	font-size: 1rem;
+}
+
+.v-sub {
+	margin-top: 6px;
+	font-size: .85rem;
+	opacity: .95;
+}
+
+.voucher-body {
+	flex: 1;
+	padding: 12px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.v-code-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.v-code {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--sp-chip);
+	border: 1px dashed rgba(238, 77, 45, .35);
+	color: var(--sp-orange);
+	font-weight: 900;
+	padding: .35rem .6rem;
+	border-radius: 10px;
+}
+
+.v-meta {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	color: var(--sp-muted);
+	font-size: .9rem;
+}
+
+.v-meta b {
+	color: var(--sp-text);
+}
+
+.v-cond {
+	color: var(--sp-muted);
+	font-size: .9rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.v-actions {
+	margin-top: auto;
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+}
+
+.btn-copy {
+	border: 1px solid rgba(238, 77, 45, .35);
+	background: #fff;
+	color: var(--sp-orange);
+	font-weight: 900;
+	border-radius: 12px;
+	padding: .45rem .8rem;
+}
+
+.btn-copy:hover {
+	background: var(--sp-chip);
+}
+
+.empty {
+	padding: 44px 18px;
+	text-align: center;
+}
+
+.empty h5 {
+	font-weight: 900;
+	margin-bottom: 8px;
+}
+
+.empty p {
+	color: var(--sp-muted);
+	margin: 0;
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="cp-page">
+			<div class="container py-4">
+
+				<!-- HERO -->
+				<div
+					class="cp-hero mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+					<div>
+						<h3>🎟️ My Vouchers</h3>
+						<div class="sub">Collect and apply vouchers like Shopee —
+							Platform / Freeship / Shop</div>
+					</div>
+					<div class="d-flex gap-2 flex-wrap">
+						<span class="cp-badge"
+							th:text="${userId != null ? 'User #' + userId : 'Guest'}">User</span>
+					</div>
+				</div>
+
+				<div class="cp-wrap">
+
+					<!-- TABS -->
+					<div class="cp-tabs">
+						<a class="cp-tab"
+							th:classappend="${type == null || type == 'PLATFORM'} ? ' active' : ''"
+							th:href="@{/coupons(type='PLATFORM')}"> Platform <span
+							class="cp-badge"
+							th:text="${countPlatform != null ? countPlatform : 0}">0</span>
+						</a> <a class="cp-tab"
+							th:classappend="${type == 'FREESHIP'} ? ' active' : ''"
+							th:href="@{/coupons(type='FREESHIP')}"> Freeship <span
+							class="cp-badge"
+							th:text="${countFreeship != null ? countFreeship : 0}">0</span>
+						</a> <a class="cp-tab"
+							th:classappend="${type == 'SHOP'} ? ' active' : ''"
+							th:href="@{/coupons(type='SHOP', shopId=${shopId})}"> Shop <!-- ✅ SỬA: dùng countShop thay vì size(coupons) -->
+							<span class="cp-badge"
+							th:text="${countShop != null ? countShop : 0}">0</span>
+						</a>
+					</div>
+
+					<!-- TOOLBAR (search client-side filter) -->
+					<div class="cp-toolbar">
+						<div class="cp-search">
+							<input id="couponSearch" type="search"
+								placeholder="Search by code..."
+								oninput="filterCoupons(this.value)">
+							<button class="btn-sp-outline" type="button"
+								onclick="resetFilter()">Reset</button>
+						</div>
+					</div>
+
+					<!-- CONTENT -->
+					<div class="p-3">
+
+						<!-- Empty -->
+						<div class="empty"
+							th:if="${coupons == null || #lists.isEmpty(coupons)}">
+							<h5>No vouchers available.</h5>
+							<p>Try another tab.</p>
+						</div>
+
+						<!-- Grid -->
+						<div class="row g-3" id="couponGrid"
+							th:if="${coupons != null && !#lists.isEmpty(coupons)}">
+							<div class="col-12 col-md-6" th:each="c : ${coupons}">
+								<div class="voucher coupon-item"
+									th:attr="data-code=${c.code != null ? c.code : ''}">
+
+									<!-- LEFT -->
+									<div class="voucher-left">
+										<p class="v-title"
+											th:text="${c.discountType != null && #strings.toUpperCase(c.discountType) == 'PERCENT'
+                        ? ('-' + c.discountValue + '%')
+                        : ('₫' + #numbers.formatDecimal(c.discountValue,0,'COMMA',0,'POINT'))}">
+											-10%</p>
+										<div class="v-sub"
+											th:text="${c.couponType != null ? c.couponType : 'PLATFORM'}">PLATFORM</div>
+									</div>
+
+									<!-- BODY -->
+									<div class="voucher-body">
+										<div class="v-code-row">
+											<div class="v-code">
+												<span>CODE:</span> <span th:text="${c.code}">ABC123</span>
+											</div>
+
+											<button class="btn-copy" type="button"
+												th:attr="data-copy=${c.code}" onclick="copyCode(this)">
+												Copy</button>
+										</div>
+
+										<div class="v-meta">
+											<span> Min order: <b
+												th:text="${c.minOrderAmount != null
+                          ? '₫' + #numbers.formatDecimal(c.minOrderAmount,0,'COMMA',0,'POINT')
+                          : '—'}">₫0</b>
+											</span> <span th:if="${c.maxDiscount != null}"> Max discount:
+												<b
+												th:text="${'₫' + #numbers.formatDecimal(c.maxDiscount,0,'COMMA',0,'POINT')}">₫0</b>
+											</span>
+										</div>
+
+										<div class="v-cond">
+											<span> Valid: <b
+												th:text="${c.startDate != null ? #temporals.format(c.startDate,'dd/MM/yyyy HH:mm') : '—'}">—</b>
+												→ <b
+												th:text="${c.endDate != null ? #temporals.format(c.endDate,'dd/MM/yyyy HH:mm') : '—'}">—</b>
+											</span> <span> Remaining: <b
+												th:text="${(c.usageLimit != null && c.usedCount != null) ? (c.usageLimit - c.usedCount) : '—'}">—</b>
+												/ <b th:text="${c.usageLimit != null ? c.usageLimit : '—'}">—</b>
+											</span>
+										</div>
+
+										<div class="v-actions">
+											<a class="btn-sp" style="text-decoration: none;"
+												th:href="@{/cart}">Use now</a>
+										</div>
+
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- /grid -->
+
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+    function copyCode(btn){
+      const code = btn.getAttribute("data-copy") || "";
+      if(!code) return;
+
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => btn.innerText = old, 900);
+      }).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+
+        const old = btn.innerText;
+        btn.innerText = "Copied!";
+        setTimeout(() => btn.innerText = old, 900);
+      });
+    }
+
+    function filterCoupons(keyword){
+      const kw = (keyword || "").trim().toLowerCase();
+      const items = document.querySelectorAll(".coupon-item");
+      items.forEach(it => {
+        const code = (it.getAttribute("data-code") || "").toLowerCase();
+        it.style.display = (!kw || code.includes(kw)) ? "" : "none";
+      });
+    }
+
+    function resetFilter(){
+      const input = document.getElementById("couponSearch");
+      if(input) input.value = "";
+      filterCoupons("");
+    }
+  </script>
+	</div>
+
+</body>
+</html>

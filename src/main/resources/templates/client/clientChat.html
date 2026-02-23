@@ -1,0 +1,67 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="clientChatWidget">
+
+	<!-- Chat Widget HTML -->
+	<div id="chatWidget" class="chat-widget hidden">
+		<div class="chat-header">
+			<span>Chat</span>
+			<button id="chatToggleBtn" class="chat-toggle-btn"
+				title="Thu gọn / Mở">▾</button>
+		</div>
+
+		<div class="chat-body">
+			<!-- LEFT -->
+			<div class="chat-sidebar">
+				<div class="chat-sidebar-top">
+					<input id="chatConvSearch" class="chat-sidebar-search"
+						placeholder="Search conversations..." />
+				</div>
+				<div id="chatConvList" class="chat-conv-list"></div>
+			</div>
+
+			<!-- RIGHT -->
+			<div class="chat-thread">
+				<div class="chat-thread-topbar">
+					<div class="chat-thread-titlewrap">
+						<div id="chatThreadTitle" class="chat-thread-title">Choose a
+							conversation</div>
+						<div id="chatThreadSub" class="chat-thread-sub">Your
+							messages will appear here</div>
+					</div>
+				</div>
+
+				<div id="chatProductCard" class="chat-product-card"></div>
+
+				<div id="chatMessages" class="chat-messages">
+					<div id="chatEmpty" class="chat-empty">Select a conversation
+						on the left.</div>
+				</div>
+
+				<div class="chat-input-area" style="position: relative;">
+					<div id="chatWidgetPreview" class="chat-widget-preview"></div>
+
+					<div id="chatEmojiPop" class="chat-emoji-pop">
+						<div class="chat-emoji-grid" id="chatEmojiGrid"></div>
+					</div>
+
+					<div class="chat-compose">
+						<button type="button" class="chat-icon-btn" id="chatEmojiBtn"
+							title="Emoji">🙂</button>
+
+						<textarea id="chatInput" class="chat-compose-input" rows="1"
+							placeholder="Type a message here"></textarea>
+
+						<input type="file" id="chatWidgetFileInput"
+							accept="image/*,video/*" style="display: none;">
+
+						<button type="button" class="chat-icon-btn" id="chatAttachBtn"
+							title="Attach">📎</button>
+						<button type="button" class="chat-send-btn" id="chatSendBtn"
+							title="Send">►</button>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+</div>

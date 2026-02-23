@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Add Product Variants</title>
+<!-- Reuse the CSS from the Create Product page to keep the same UI/builder -->
+<link rel="stylesheet" th:href="@{/admin/style/productStyle.css}" />
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Header -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0">
+							Add variants for: <span class="text-primary"
+								th:text="${product != null ? product.productName : 'Product'}">Product</span>
+						</h3>
+						<small class="text-muted"> Product ID: <span
+							th:text="${product != null ? product.productId : productId}">#</span>
+						</small>
+					</div>
+					<div class="d-flex gap-2">
+						<a class="btn btn-light border"
+							th:href="@{/admin/product/detail/{id}(id=${product != null ? product.productId : productId})}">
+							← Back to details </a> <a class="btn btn-outline-primary"
+							th:href="@{/admin/product/{id}/options/edit(id=${product != null ? product.productId : productId})}">
+							✏️ Edit options </a>
+					</div>
+				</div>
+
+				<!-- FORM: only contains hidden fields + variant area -->
+				<form id="addVariantsForm" class="card-like" novalidate>
+					<!-- CSRF (if available) -->
+					<input type="hidden" th:if="${_csrf != null}"
+						th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+					<!-- productId needed to call API -->
+					<input type="hidden" id="pv_productId"
+						th:value="${product != null ? product.productId : productId}" />
+
+					<!-- TEMP store option/values config (if you want to post back to server) -->
+					<input type="hidden" id="variantConfig" name="variantConfig" />
+
+					<!-- Variant Builder + variant list -->
+					<div class="row g-3">
+						<div class="col-12">
+							<div class="card shadow-sm border-0">
+								<div class="card-header bg-white border-0">
+									<div class="d-flex align-items-center justify-content-between">
+										<div>
+											<div class="fw-semibold">Variant Builder</div>
+											<div class="text-muted small">Quickly generate variants
+												using 1–2 option levels</div>
+										</div>
+										<button type="button" id="addInputBtn"
+											class="btn btn-sm btn-outline-primary">+ Open
+											builder</button>
+									</div>
+								</div>
+								<div class="card-body">
+									<!-- Option Builder will be injected here (above additionalFields) -->
+									<div id="additionalFields" class="mt-2">
+										<label class="d-block mb-2">Variant list</label>
+										<!-- "input-container" blocks for each variant will appear here -->
+									</div>
+								</div>
+
+								<div class="card-footer bg-white border-0">
+									<div class="d-flex gap-2 justify-content-end">
+										<a class="btn btn-light border"
+											th:href="@{/admin/product/detail/{id}(id=${product != null ? product.productId : productId})}">
+											Cancel </a>
+										<button class="btn btn-primary" type="submit"
+											id="btnSaveVariants">Save variants</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- General error message (optional) -->
+					<div class="alert alert-danger mt-3 d-none" id="pv_errorBox"></div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- Progress Toast -->
+	<div id="progressBox" style="display: none;">
+		<header>Processing…</header>
+		<div class="body">
+			<div class="bar">
+				<div id="progressBar"></div>
+			</div>
+			<div class="muted" id="progressText">Step 1/3</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script th:src="@{/admin/script/addVariantScript.js}"></script>
+	</div>
+</body>
+</html>

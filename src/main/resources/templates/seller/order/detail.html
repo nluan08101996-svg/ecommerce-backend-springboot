@@ -1,0 +1,196 @@
+<div th:fragment="detail">
+     <!-- Order Status Timeline -->
+                <div class="detail-section">
+                    <h6><i class="bi bi-clock-history"></i> Order Timeline</h6>
+                    <div class="timeline">
+                        <div class="timeline-item completed">
+                            <div class="timeline-content completed">
+                                <strong>Order Placed</strong>
+                                <div class="text-muted small" th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">28/11/2024 14:30</div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" th:classappend="${order.confirmedAt != null} ? 'completed' : ''">
+                            <div class="timeline-content" th:classappend="${order.confirmedAt != null} ? 'completed' : ''">
+                                <strong>Order Confirmed</strong>
+                                <div class="text-muted small" th:if="${order.confirmedAt != null}" th:text="${#temporals.format(order.confirmedAt, 'dd/MM/yyyy HH:mm')}">-</div>
+                                <div class="text-muted small" th:if="${order.confirmedAt == null}">Pending confirmation</div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" th:classappend="${order.completedAt != null} ? 'completed' : ''">
+                            <div class="timeline-content" th:classappend="${order.completedAt != null} ? 'completed' : ''">
+                                <strong>Order Completed</strong>
+                                <div class="text-muted small" th:if="${order.completedAt != null}" th:text="${#temporals.format(order.completedAt, 'dd/MM/yyyy HH:mm')}">-</div>
+                                <div class="text-muted small" th:if="${order.completedAt == null}">Not yet completed</div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" th:if="${order.cancelledAt != null}">
+                            <div class="timeline-content" style="border-left-color: #fa709a;">
+                                <strong class="text-danger">Order Cancelled</strong>
+                                <div class="text-muted small" th:text="${#temporals.format(order.cancelledAt, 'dd/MM/yyyy HH:mm')}">-</div>
+                                <div class="small mt-1" th:if="${order.cancelReason != null}">
+                                    <i class="bi bi-info-circle"></i> <span th:text="${order.cancelReason}">Reason here</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Information -->
+                <div class="detail-section">
+                    <h6><i class="bi bi-info-circle"></i> Order Information</h6>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label><i class="bi bi-person"></i> Customer</label>
+                            <div class="value" th:text="${order.buyerName}">Nguyễn Văn A</div>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="bi bi-shop"></i> Shop</label>
+                            <div class="value" th:text="${order.shopName}">Tech Store</div>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="bi bi-credit-card"></i> Payment Method</label>
+                            <div class="value" th:text="${order.paymentMethod}">COD</div>
+                        </div>
+                        <div class="info-item">
+                            <label><i class="bi bi-flag"></i> Status</label>
+                            <div class="value">
+                                <span class="status-badge" 
+                                      th:classappend="${order.status == 1} ? 'badge-pending' : 
+                                                     (${order.status == 2} ? 'badge-processing' : 
+                                                     (${order.status == 3} ? 'badge-shipped' : 
+                                                     (${order.status == 4} ? 'badge-delivered' : 'badge-cancelled')))"
+                                      th:text="${order.status == 1} ? 'Pending' : 
+                                               (${order.status == 2} ? 'Processing' : 
+                                               (${order.status == 3} ? 'Shipping' : 
+                                               (${order.status == 4} ? 'Completed' : 'Cancelled')))">
+                                    <i class="bi bi-clock"></i> Pending
+                                </span>
+                            </div>
+                        </div>
+                        <div class="info-item" th:if="${order.shipmentId != null}">
+                            <label><i class="bi bi-truck"></i> Shipment ID</label>
+                            <div class="value" th:text="${order.shipmentId}">SHIP-001</div>
+                        </div>
+                        <div class="info-item" th:if="${order.orderNote != null}">
+                            <label><i class="bi bi-chat-text"></i> Order Note</label>
+                            <div class="value" th:text="${order.orderNote}">Customer note</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery Address -->
+                <div class="detail-section">
+                    <h6><i class="bi bi-geo-alt"></i> Delivery Address</h6>
+                    <div class="address-card">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="icon-box">
+                                <i class="bi bi-pin-map-fill"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div><strong th:text="${order.buyerName}">Recipient Name</strong></div>
+                                <div class="text-muted mt-1" th:text="${order.deliveryAddressJson?.phone}">0123456789</div>
+                                <div class="text-muted mt-2">
+                                    <span th:text="${order.deliveryAddressJson?.street}">123 Street</span>,
+                                    <span th:text="${order.deliveryAddressJson?.wardName}">Ward</span>,
+                                    <span th:text="${order.deliveryAddressJson?.districtName}">District</span>,
+                                    <span th:text="${order.deliveryAddressJson?.provinceName}">City</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products -->
+                <div class="detail-section">
+                    <h6><i class="bi bi-box-seam"></i> Products (<span th:text="${#lists.size(order.items)}">0</span> items)</h6>
+                    <div th:each="item : ${order.items}" class="product-card">
+                        <div class="d-flex gap-3">
+                            <img th:src="${'/uploads/' + item.productVariantImage  }" class="product-image" alt="Product">
+                            <div class="product-info">
+                                <div class="product-name" th:text="${item.productVariantName}">Product Name</div>
+                                <div class="product-meta">
+                                    <div class="product-meta-item">
+                                        <i class="bi bi-tag"></i>
+                                        <span th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">100,000 ₫</span>
+                                    </div>
+                                    <div class="product-meta-item">
+                                        <i class="bi bi-x"></i>
+                                        <span th:text="${item.quantity}">2</span>
+                                    </div>
+                                    <div class="product-meta-item" th:if="${item.discountAllocated > 0}">
+                                        <i class="bi bi-percent"></i>
+                                        <span class="text-success">-<span th:text="${#numbers.formatDecimal(item.discountAllocated, 0, 'COMMA', 0, 'POINT')} + ' ₫'">10,000 ₫</span></span>
+                                    </div>
+                                </div>
+                                <div th:if="${item.flashSaleName != null}" class="flashsale-badge">
+                                    <i class="bi bi-lightning-fill"></i> <span th:text="${item.flashSaleName}">Flash Sale</span>
+                                </div>
+                            </div>
+                            <div class="ms-auto text-end">
+                                <div class="text-muted small text-decoration-line-through" th:if="${item.discountAllocated > 0}">
+                                    <span th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + ' ₫'">200,000 ₫</span>
+                                </div>
+                                <div class="value highlight">
+                                    <span th:text="${#numbers.formatDecimal(item.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">190,000 ₫</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discounts Applied -->
+                <div class="detail-section" th:if="${not #lists.isEmpty(order.discounts)}">
+                    <h6><i class="bi bi-ticket-perforated"></i> Applied Discounts</h6>
+                    <div th:each="discount : ${order.discounts}" class="discount-item">
+                        <div class="discount-icon">
+                            <i class="bi bi-gift"></i>
+                        </div>
+                        <div class="discount-info flex-grow-1">
+                            <h6 th:text="${discount.couponCode}">SUMMER2024</h6>
+                            <small th:text="${discount.description}">Summer discount</small>
+                            <div class="mt-1">
+                                <span class="badge" 
+                                      th:classappend="${discount.couponType == 'PLATFORM'} ? 'badge-primary' : 'badge-success'"
+                                      th:text="${discount.couponType}">
+                                    PLATFORM
+                                </span>
+                            </div>
+                        </div>
+                        <div class="discount-value">
+                            -<span th:text="${#numbers.formatDecimal(discount.discountValue, 0, 'COMMA', 0, 'POINT')} + ' ₫'">50,000 ₫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="summary-box">
+                    <div class="summary-row">
+                        <span><i class="bi bi-box-seam me-2"></i>Subtotal</span>
+                        <span th:text="${#numbers.formatDecimal(order.totalAmount - order.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'">950,000 ₫</span>
+                    </div>
+                    <div class="summary-row">
+                        <span><i class="bi bi-truck me-2"></i>Shipping Fee</span>
+                        <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 0, 'POINT')} + ' ₫'">50,000 ₫</span>
+                    </div>
+                    <div class="summary-row" th:if="${order.refund != null && order.refund > 0}">
+                        <span><i class="bi bi-arrow-counterclockwise me-2"></i>Refund</span>
+                        <span class="text-warning">-<span th:text="${#numbers.formatDecimal(order.refund, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span></span>
+                    </div>
+                    <div class="summary-row">
+                        <span><i class="bi bi-cash me-2"></i>TOTAL</span>
+                        <span th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">1,000,000 ₫</span>
+                    </div>
+                </div>
+
+                <!-- Refund Alert -->
+                <div th:if="${order.canRequestRefund}" class="alert alert-info-custom alert-custom mt-3">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <div>
+                        <strong>Refund Available</strong>
+                        <p class="mb-0 small">This order is eligible for refund request</p>
+                    </div>
+                </div>
+</div>

@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+
+<head>
+<title layout:fragment="title">Category Management</title>
+
+<style>
+/* === FIX MODAL Z-INDEX (Same as List Product) === */
+/* Push the modal down so it doesn't overlap the fixed-top navbar */
+#categoryProductsModal .modal-dialog, #deleteCategoryModal .modal-dialog
+	{
+	margin: 4.5rem auto 1.75rem;
+}
+
+/* Desktop: push the modal to the right so it doesn't cover the sidebar */
+@media ( min-width : 992px) {
+	#categoryProductsModal .modal-dialog, #deleteCategoryModal .modal-dialog
+		{
+		margin-top: 4.5rem; /* avoid fixed-top navbar */
+		margin-right: 1.5rem; /* some spacing from the right edge */
+		margin-bottom: 1.75rem;
+		margin-left: auto; /* push modal to the right */
+		max-width: calc(100% - 260px - 3rem);
+		/* reserve ~260px for the sidebar + padding */
+	}
+}
+
+/* Mobile/tablet: use default centered behavior */
+:root {
+	--lz-primary: #1a9cb7;
+	--lz-deep: #6b4bff;
+	--lz-bg: #f7f9fb;
+	--lz-card: #fff;
+	--lz-text: #1f2937;
+	--lz-muted: #6b7280;
+	--lz-border: #e5e7eb;
+}
+
+body {
+	background: var(--lz-bg);
+}
+
+.lz-hero {
+	background: linear-gradient(135deg, var(--lz-primary), var(--lz-deep));
+	border-radius: 18px;
+	padding: 18px 20px;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 10px 25px rgba(27, 86, 143, .15);
+}
+
+.lz-hero h3 {
+	margin: 0;
+	font-weight: 700;
+	letter-spacing: .2px;
+}
+
+.btn-lz {
+	background: #fff;
+	color: var(--lz-deep);
+	border: none;
+	border-radius: 999px;
+	padding: .55rem 1rem;
+}
+
+.btn-lz:hover {
+	color: #fff;
+	background: #ff5a7d;
+}
+
+.lz-card {
+	background: var(--lz-card);
+	border: 1px solid var(--lz-border);
+	border-radius: 16px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+	overflow: hidden;
+}
+
+.lz-toolbar {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--lz-border);
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: flex-end;
+	background: linear-gradient(180deg, #fff, #fafbff);
+}
+
+.lz-input {
+	position: relative;
+	min-width: 320px;
+}
+
+.lz-input input {
+	padding-left: 42px;
+	border-radius: 999px;
+	border: 1px solid var(--lz-border);
+	height: 42px;
+}
+
+.lz-input .icon {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--lz-muted);
+}
+
+.lz-input input:focus {
+	border-color: var(--lz-primary);
+	box-shadow: 0 0 0 4px rgba(26, 156, 183, .12);
+}
+
+.modal-backdrop {
+	z-index: 1990 !important;
+}
+
+.modal {
+	z-index: 2000 !important;
+}
+
+.table-category thead th {
+	background: #fbfbff;
+	color: #64748b;
+	border-bottom-color: var(--lz-border);
+	font-weight: 600;
+}
+
+.table-category tbody td {
+	vertical-align: middle;
+}
+
+.category-toggle {
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	cursor: pointer;
+}
+
+.category-toggle .caret {
+	display: inline-flex;
+	width: 22px;
+	height: 22px;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: #eef6ff;
+	color: var(--lz-primary);
+	font-weight: 700;
+	transition: transform .2s ease, background .2s ease;
+}
+
+tr.open>td .category-toggle .caret {
+	transform: rotate(90deg);
+	background: #e7f8fb;
+}
+
+.btn-chip {
+	border-radius: 999px;
+	padding: .35rem .7rem;
+	font-size: .875rem;
+	border: 1px solid var(--lz-border);
+	background: #fff;
+}
+
+.btn-chip:hover {
+	border-color: var(--lz-primary);
+	color: var(--lz-primary);
+}
+
+.pagination .page-link {
+	border-radius: 10px;
+	margin: 0 4px;
+	border: 1px solid var(--lz-border);
+}
+
+.pagination .active .page-link {
+	background: var(--lz-primary);
+	border-color: var(--lz-primary);
+}
+
+tr[data-level] td.name-cell {
+	padding-left: calc(12px + var(--level, 0)* 18px);
+}
+
+tr[data-level]:not([data-level="0"]) td.name-cell {
+	position: relative;
+}
+
+tr[data-level]:not([data-level="0"]) td.name-cell::before {
+	content: "";
+	position: absolute;
+	left: calc(var(--level, 1)* -10px);
+	top: -14px;
+	bottom: -14px;
+	width: 2px;
+	background: linear-gradient(180deg, #eaf1ff, #e9fbff);
+	border-radius: 2px;
+}
+
+/* Prevent product modal overflow */
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<!-- Hero -->
+		<div class="lz-hero mb-3">
+			<h3 class="mb-0">📂 Product Categories</h3>
+			<div class="actions">
+				<a class="btn btn-lz" th:href="@{/admin/category/create}">➕ Add
+					Category</a>
+			</div>
+		</div>
+
+		<!-- Card -->
+		<div class="lz-card">
+			<div class="lz-toolbar">
+				<form class="d-flex gap-2 align-items-center" method="get"
+					th:action="@{/admin/category/}">
+					<div class="lz-input">
+						<span class="icon">🔎</span> <input type="text" name="keyword"
+							class="form-control" placeholder="Search category name…"
+							th:value="${keyword}">
+					</div>
+					<button type="submit" class="btn btn-outline-primary">Search</button>
+				</form>
+			</div>
+
+			<div class="px-3 pt-3">
+				<div th:if="${success}" class="alert alert-success"
+					th:text="${success}"></div>
+				<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+			</div>
+
+			<div class="table-responsive px-2 pb-2">
+				<table class="table table-bordered table-hover table-category mb-0">
+					<thead>
+						<tr>
+							<th style="width: 90px">#</th>
+							<th>Category Name</th>
+							<th style="width: 260px">Parent Category</th>
+							<th style="width: 340px">Actions</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="cat, stat : ${categories}"
+							th:with="
+              pid=${cat.parentCategory},
+              parentName=${pid == null} ? '—' : (${#maps.containsKey(nameById, pid)} ? ${nameById[pid]} : '--'),
+              isLeaf=${!#maps.containsKey(childrenCount, cat.categoryId)}
+            "
+							th:attr="data-id=${cat.categoryId},
+                     data-parent=${pid == null ? 'null' : pid},
+                     data-level=${pid == null ? 0 : 1}"
+							th:style="${pid == null} ? '' : 'display:none'">
+
+							<td th:text="${stat.count}"></td>
+
+							<td class="name-cell">
+								<div class="category-toggle"
+									th:classappend="${isLeaf} ? ' no-children'">
+									<span class="caret"
+										th:style="${isLeaf} ? 'visibility:hidden' : ''">›</span> <span
+										class="fw-semibold" th:text="${cat.categoryName}"></span> <span
+										class="badge text-bg-light ms-2"
+										style="border: 1px solid var(--lz-border);"
+										th:text="${pid == null ? 'Top level' : 'Child'}"></span>
+								</div>
+							</td>
+
+							<td th:text="${parentName}"></td>
+
+							<td class="d-flex flex-wrap gap-2">
+								<!-- View products in MODAL -->
+								<!-- <button type="button"
+									class="btn btn-sm btn-outline-primary btn-chip btn-view-products"
+									data-toggle="modal" data-target="#categoryProductsModal"
+									th:attr="data-id=${cat.categoryId},
+                             data-name=${cat.categoryName}"
+									th:if="${isLeaf}">🛒 View Products</button> --> <!-- Edit CATEGORY -->
+								<a class="btn btn-sm btn-outline-warning btn-chip"
+								th:href="@{/admin/category/edit/{id}(id=${cat.categoryId})}"
+								th:if="${isLeaf}"> ✏️ Edit </a> <!-- Delete CATEGORY -->
+								<button type="button"
+									class="btn btn-sm btn-outline-danger btn-chip"
+									data-toggle="modal" data-target="#deleteCategoryModal"
+									th:attr="data-id=${cat.categoryId},
+                             data-name=${cat.categoryName}"
+									th:if="${isLeaf}">🗑 Delete</button>
+							</td>
+
+						</tr>
+					</tbody>
+
+				</table>
+			</div>
+
+			<!-- Pagination -->
+			<div class="p-3">
+				<nav th:if="${totalPages > 1}">
+					<ul class="pagination mb-0">
+						<li class="page-item"
+							th:classappend="${currentPage == 1} ? 'disabled'"><a
+							class="page-link"
+							th:href="@{/admin/category/(page=${currentPage - 1})}">«</a></li>
+
+						<li th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
+							th:classappend="${pageNum == currentPage} ? 'active'"
+							class="page-item"><a class="page-link" th:text="${pageNum}"
+							th:href="@{/admin/category/(page=${pageNum})}">1</a></li>
+
+						<li class="page-item"
+							th:classappend="${currentPage == totalPages} ? 'disabled'">
+							<a class="page-link"
+							th:href="@{/admin/category/(page=${currentPage + 1})}">»</a>
+						</li>
+					</ul>
+				</nav>
+			</div>
+		</div>
+
+		<!-- ===================== MODAL: ALL PRODUCTS OF CATEGORY ===================== -->
+		<div class="modal fade" id="categoryProductsModal" tabindex="-1"
+			aria-labelledby="categoryProductsModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-xl">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">
+							🛒 Products in category: <span id="productsCategoryName"
+								class="fw-semibold"></span>
+						</h5>
+						<button type="button" class="close" data-dismiss="modal"
+							aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+
+					<div class="modal-body">
+						<div id="productsLoading" class="text-center py-3"
+							style="display: none;">Loading products...</div>
+
+						<div id="productsEmpty" class="alert alert-info"
+							style="display: none;">This category has no products yet.</div>
+
+						<div class="table-responsive" id="productsTableWrapper"
+							style="display: none;">
+							<table class="table table-striped align-middle mb-0">
+								<thead>
+									<tr>
+										<th style="width: 70px;">#</th>
+										<th>Name</th>
+										<th style="width: 140px;">SKU</th>
+										<th style="width: 120px;">Price</th>
+										<th style="width: 120px;">Status</th>
+										<th style="width: 150px;">Actions</th>
+									</tr>
+								</thead>
+								<tbody id="productsTableBody">
+									<!-- Filled by JS -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+					<div class="modal-footer">
+						<!-- Optional: link to full product page filtered by category -->
+						<a href="#" id="viewAllProductsPage"
+							class="btn btn-outline-primary" target="_blank"> Open full
+							product page </a>
+						<button type="button" class="btn btn-secondary"
+							data-dismiss="modal">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===================== MODAL: DELETE CATEGORY ===================== -->
+		<div class="modal fade" id="deleteCategoryModal" tabindex="-1"
+			aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+			<div class="modal-dialog">
+				<div class="modal-content">
+					<!-- POST /admin/category/delete -->
+					<form id="deleteCategoryForm" th:action="@{/admin/category/delete}"
+						method="post">
+						<!-- If you use Spring Security, add CSRF token -->
+						<input type="hidden" name="id" id="deleteCategoryId">
+
+						<div class="modal-header">
+							<h5 class="modal-title" id="deleteCategoryModalLabel">🗑
+								Confirm Delete</h5>
+							<button type="button" class="close" data-dismiss="modal"
+								aria-label="Close">
+								<span aria-hidden="true">&times;</span>
+							</button>
+						</div>
+
+						<div class="modal-body">
+							<p>
+								Are you sure you want to delete category: <strong
+									id="categoryToDeleteName">...</strong>?
+							</p>
+							<p class="text-danger">
+								<small> Note: This may fail if the category has products
+									or subcategories. </small>
+							</p>
+						</div>
+
+						<div class="modal-footer">
+							<button type="submit" class="btn btn-danger">Delete</button>
+							<button type="button" class="btn btn-secondary"
+								data-dismiss="modal">Cancel</button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script th:inline="javascript">
+    // ====== CATEGORY TREE (vanilla JS) ======
+    document.addEventListener('DOMContentLoaded', function () {
+      const $  = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      const rows = new Map();
+      const allRows = $$('tbody tr[data-id]');
+      allRows.forEach(r => rows.set(r.dataset.id, r));
+
+      const setLevel = (row, level) => {
+        row.dataset.level = level;
+        row.style.setProperty('--level', level);
+      };
+
+      const getLevel = (row) => Number(row.dataset.level || 0);
+      const childrenOf = (pid) => $$(`tbody tr[data-parent="${pid}"]`);
+
+      const hideBranch = (row) => {
+        childrenOf(row.dataset.id).forEach(k => {
+          k.style.display = 'none';
+          k.classList.remove('open');
+          hideBranch(k);
+        });
+      };
+
+      const showDirectChildren = (row) => {
+        const parentLevel = getLevel(row);
+        const kids = childrenOf(row.dataset.id).sort((a, b) => {
+          const na = a.querySelector('.fw-semibold')?.textContent?.trim() || '';
+          const nb = b.querySelector('.fw-semibold')?.textContent?.trim() || '';
+          return na.localeCompare(nb, undefined, { sensitivity: 'base' });
+        });
+
+        let anchor = row;
+        kids.forEach(k => {
+          setLevel(k, parentLevel + 1);
+          anchor.insertAdjacentElement('afterend', k);
+          anchor = k;
+          k.style.display = '';
+        });
+      };
+
+      const closeOtherRoots = (keepRow) => {
+        $$('tbody tr[data-parent="null"], tbody tr:not([data-parent])').forEach(root => {
+          if (root !== keepRow && root.classList.contains('open')) {
+            root.classList.remove('open');
+            hideBranch(root);
+          }
+        });
+      };
+
+      const toggleRow = (row) => {
+        if (row.classList.contains('open')) {
+          row.classList.remove('open');
+          hideBranch(row);
+        } else {
+          const isRoot = (row.dataset.parent === 'null'
+                  || row.dataset.parent === ''
+                  || row.dataset.parent == null);
+
+          if (isRoot) closeOtherRoots(row);
+
+          row.classList.add('open');
+          showDirectChildren(row);
+        }
+      };
+
+      allRows.forEach(r => {
+        const toggle = r.querySelector('.category-toggle');
+        const isRoot = (r.dataset.parent === 'null'
+                || r.dataset.parent === ''
+                || r.dataset.parent == null);
+
+        if (isRoot) setLevel(r, 0);
+
+        const hasKids = childrenOf(r.dataset.id).length > 0;
+        if (!hasKids && toggle) {
+          toggle.style.cursor = 'default';
+          const caret = toggle.querySelector('.caret');
+          if (caret) caret.style.visibility = 'hidden';
+        }
+
+        if (toggle && hasKids) {
+          toggle.addEventListener('click', () => toggleRow(r));
+        }
+      });
+    });
+
+    // ====== jQuery + Bootstrap 4: MODALS ======
+    $(function () {
+      // Delete Category Modal
+      $('#deleteCategoryModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);
+        var name   = button.data('name');
+        var id     = button.data('id');
+
+        $('#categoryToDeleteName').text(name);
+        $('#deleteCategoryId').val(id);
+      });
+
+      // Products in Category Modal
+      $('#categoryProductsModal').on('show.bs.modal', function (event) {
+        var button   = $(event.relatedTarget);
+        var cateId   = button.data('id');
+        var cateName = button.data('name');
+
+        var nameEl       = document.getElementById('productsCategoryName');
+        var loadingEl    = document.getElementById('productsLoading');
+        var emptyEl      = document.getElementById('productsEmpty');
+        var tableWrapper = document.getElementById('productsTableWrapper');
+        var tbody        = document.getElementById('productsTableBody');
+        var openFullLink = document.getElementById('viewAllProductsPage');
+
+        if (nameEl) nameEl.textContent = cateName || '';
+
+        // Link to open the full product page filtered by category
+        if (openFullLink) {
+          openFullLink.href = '/admin/product/?categoryId=' + encodeURIComponent(cateId);
+        }
+
+        // Reset UI
+        if (tbody) tbody.innerHTML = '';
+        if (emptyEl) emptyEl.style.display = 'none';
+        if (tableWrapper) tableWrapper.style.display = 'none';
+        if (loadingEl) loadingEl.style.display = 'block';
+
+        // Call API to get product list by category
+        fetch('/admin/product/by-category/' + encodeURIComponent(cateId))
+          .then(function (resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return resp.json();
+          })
+          .then(function (data) {
+            if (!Array.isArray(data) || data.length === 0) {
+              if (emptyEl) emptyEl.style.display = 'block';
+              if (tableWrapper) tableWrapper.style.display = 'none';
+              return;
+            }
+
+            data.forEach(function (p, index) {
+              var tr = document.createElement('tr');
+
+              var tdIndex = document.createElement('td');
+              tdIndex.textContent = index + 1;
+
+              var tdName = document.createElement('td');
+              tdName.textContent = p.name || p.productName || ('Product #' + p.id);
+
+              var tdSku = document.createElement('td');
+              tdSku.textContent = p.sku || p.code || '—';
+
+              var tdPrice = document.createElement('td');
+              tdPrice.textContent = (p.price != null ? p.price : '—');
+
+              var tdStatus = document.createElement('td');
+              tdStatus.textContent = (p.status != null ? p.status : '—');
+
+              var tdActions = document.createElement('td');
+              var editLink  = document.createElement('a');
+              editLink.className = 'btn btn-sm btn-outline-warning';
+              editLink.href = '/admin/product/detail/' + encodeURIComponent(p.id);
+              editLink.textContent = '✏️ Edit';
+              tdActions.appendChild(editLink);
+
+              tr.appendChild(tdIndex);
+              tr.appendChild(tdName);
+              tr.appendChild(tdSku);
+              tr.appendChild(tdPrice);
+              tr.appendChild(tdStatus);
+              tr.appendChild(tdActions);
+
+              tbody.appendChild(tr);
+            });
+
+            if (tableWrapper) tableWrapper.style.display = 'block';
+          })
+          .catch(function (err) {
+            console.error('Error loading products:', err);
+            if (emptyEl) {
+              emptyEl.textContent = 'Failed to load products. Please try again.';
+              emptyEl.style.display = 'block';
+            }
+          })
+          .finally(function () {
+            if (loadingEl) loadingEl.style.display = 'none';
+          });
+      });
+    });
+  </script>
+	</div>
+</body>
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title>Dashboard - Trade Platform</title>
+<style>
+.stat-card {
+	transition: transform 0.2s;
+}
+
+.stat-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+	font-size: 2.5rem;
+	opacity: 0.8;
+}
+
+.chart-container {
+	position: relative;
+	height: 300px;
+}
+
+.recent-orders-table {
+	font-size: 0.9rem;
+}
+
+.status-badge {
+	font-size: 0.75rem;
+	padding: 0.25rem 0.5rem;
+}
+
+.top-products-list {
+	max-height: 400px;
+	overflow-y: auto;
+}
+</style>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="container-fluid py-4">
+			<!-- Page Header -->
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<div>
+					<h2 class="mb-1">Dashboard</h2>
+					<nav aria-label="breadcrumb">
+						<ol class="breadcrumb mb-0">
+							<li class="breadcrumb-item"><a href="#">Home</a></li>
+							<li class="breadcrumb-item active">Dashboard</li>
+						</ol>
+					</nav>
+				</div>
+				<div>
+					<select class="form-control" id="dateRangeSelector">
+						<option value="today">Today</option>
+						<option value="week" selected>This week</option>
+						<option value="month">This month</option>
+						<option value="year">This year</option>
+					</select>
+				</div>
+			</div>
+
+			<!-- Statistics Cards -->
+			<div class="row mb-4">
+				<div class="col-xl-3 col-md-6 mb-4">
+					<div class="card stat-card border-left-primary shadow h-100 py-2">
+						<div class="card-body">
+							<div class="row no-gutters align-items-center">
+								<div class="col mr-2">
+									<div
+										class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+										Total Revenue</div>
+									<div class="h5 mb-0 font-weight-bold text-gray-800"
+										th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+										1,250,000,000 ₫</div>
+									<small class="text-success"> <i class="fas fa-arrow-up"></i>
+										<span th:text="${revenueGrowth} + '%'">12.5%</span> so với kỳ
+										trước
+									</small>
+								</div>
+								<div class="col-auto">
+									<i class="fas fa-dollar-sign stat-icon text-primary"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-xl-3 col-md-6 mb-4">
+					<div class="card stat-card border-left-success shadow h-100 py-2">
+						<div class="card-body">
+							<div class="row no-gutters align-items-center">
+								<div class="col mr-2">
+									<div
+										class="text-xs font-weight-bold text-success text-uppercase mb-1">
+										Order</div>
+									<div class="h5 mb-0 font-weight-bold text-gray-800"
+										th:text="${totalOrders}">1,523</div>
+									<small class="text-muted"> <span class="text-warning"
+										th:text="${pendingOrders}">23</span> đơn chờ xử lý
+									</small>
+								</div>
+								<div class="col-auto">
+									<i class="fas fa-shopping-cart stat-icon text-success"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-xl-3 col-md-6 mb-4">
+					<div class="card stat-card border-left-info shadow h-100 py-2">
+						<div class="card-body">
+							<div class="row no-gutters align-items-center">
+								<div class="col mr-2">
+									<div
+										class="text-xs font-weight-bold text-info text-uppercase mb-1">
+										User</div>
+									<div class="h5 mb-0 font-weight-bold text-gray-800"
+										th:text="${totalUsers}">8,945</div>
+									<small class="text-success"> <i
+										class="fas fa-user-plus"></i> <span th:text="${newUsers}">124</span>
+										người mới
+									</small>
+								</div>
+								<div class="col-auto">
+									<i class="fas fa-users stat-icon text-info"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="col-xl-3 col-md-6 mb-4">
+					<div class="card stat-card border-left-warning shadow h-100 py-2">
+						<div class="card-body">
+							<div class="row no-gutters align-items-center">
+								<div class="col mr-2">
+									<div
+										class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+										Store</div>
+									<div class="h5 mb-0 font-weight-bold text-gray-800"
+										th:text="${totalShops}">342</div>
+									<small class="text-muted"> <span class="text-success"
+										th:text="${activeShops}">325</span> đang hoạt động
+									</small>
+								</div>
+								<div class="col-auto">
+									<i class="fas fa-store stat-icon text-warning"></i>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Charts Row -->
+			<div class="row mb-4">
+				<!-- Revenue Chart -->
+				<div class="col-xl-8 col-lg-7">
+					<div class="card shadow mb-4">
+						<div
+							class="card-header py-3 d-flex justify-content-between align-items-center">
+							<h6 class="m-0 font-weight-bold text-primary">Revenue Chart</h6>
+							<div class="btn-group btn-group-sm" role="group">
+								<button type="button" class="btn btn-outline-primary active">Week</button>
+								<button type="button" class="btn btn-outline-primary">Month</button>
+								<button type="button" class="btn btn-outline-primary">Year</button>
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="chart-container">
+								<canvas id="revenueChart"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Order Status Pie Chart -->
+				<div class="col-xl-4 col-lg-5">
+					<div class="card shadow mb-4">
+						<div class="card-header py-3">
+							<h6 class="m-0 font-weight-bold text-primary">Order Status</h6>
+						</div>
+						<div class="card-body">
+							<div class="chart-container">
+								<canvas id="orderStatusChart"></canvas>
+							</div>
+							<div class="mt-3 text-center small">
+								<span class="mr-2"> <i class="fas fa-circle text-primary"></i>
+									Pending Confirmation
+								</span> <span class="mr-2"> <i
+									class="fas fa-circle text-success"></i> Completed
+								</span> <span class="mr-2"> <i
+									class="fas fa-circle text-warning"></i> In Delivery
+								</span> <span class="mr-2"> <i class="fas fa-circle text-danger"></i>
+									Canceled
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Tables Row -->
+			<div class="row">
+				<!-- Recent Orders -->
+				<div class="col-xl-8">
+					<div class="card shadow mb-4">
+						<div
+							class="card-header py-3 d-flex justify-content-between align-items-center">
+							<h6 class="m-0 font-weight-bold text-primary">Recent Orders</h6>
+							<a href="#" class="btn btn-sm btn-primary">View All</a>
+						</div>
+						<div class="card-body">
+							<div class="table-responsive">
+								<table class="table table-hover recent-orders-table">
+									<thead>
+										<tr>
+											<th>Order ID</th>
+											<th>Customer</th>
+											<th>Store</th>
+											<th>Total</th>
+											<th>Status</th>
+											<th>Order Date</th>
+											<th>Actions</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr th:each="order : ${recentOrders}">
+											<td><strong th:text="${order.orderId}">ORD-2024-001</strong></td>
+											<td th:text="${order.buyerName}">Nguyễn Văn A</td>
+											<td th:text="${order.shopName}">Tech Shop</td>
+											<td
+												th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' ₫'">
+												1,500,000 ₫</td>
+											<td><span class="badge status-badge"
+												th:classappend="${order.status == 1} ? 'badge-warning' : 
+                                                                     (${order.status == 2} ? 'badge-info' : 
+                                                                     (${order.status == 3} ? 'badge-primary' : 
+                                                                     (${order.status == 5} ? 'badge-success' : 'badge-danger')))"
+												th:text="${order.status == 1} ? 'PENDING' : 
+                                                               (${order.status == 2} ? 'PROCESSING' : 
+                                                               (${order.status == 3} ? 'SHIPPER' : 
+                                                               (${order.status == 5} ? 'DELIVERED' : 
+                                                               (${order.status == 6} ? 'DELIVERED FAILED' : 
+                                                               (${order.status == 8} ? 'REFUND' : 'CANCEL' )))))">
+													Chờ xác nhận </span></td>
+											<td
+												th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">
+												28/11/2025 14:30</td>
+											<td><a
+												th:href="@{/admin/orders/{id}(id=${order.orderId})}"
+												class="btn btn-sm btn-outline-primary"> <i
+													class="fas fa-eye"></i>
+											</a></td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Top Products & Quick Stats -->
+				<div class="col-xl-4">
+					<!-- Top Selling Products -->
+					<div class="card shadow mb-4">
+						<div class="card-header py-3">
+							<h6 class="m-0 font-weight-bold text-primary">Best-Selling
+								Product</h6>
+						</div>
+						<div class="card-body">
+							<div class="top-products-list">
+								<div class="mb-3 pb-3 border-bottom"
+									th:each="product, iterStat : ${topProducts}"
+									th:if="${topProducts != null}">
+									<div class="d-flex align-items-center">
+										<div class="mr-3">
+											<span class="badge badge-primary badge-pill"
+												th:text="${iterStat.count}">1</span>
+										</div>
+										<div class="flex-grow-1">
+											<h6 class="mb-1" th:text="${product.productName}">iPhone
+												15 Pro Max</h6>
+											<small class="text-muted" th:text="${product.shopName}">Apple
+												Store VN</small>
+											<div class="mt-1">
+												<small class="text-success font-weight-bold"
+													th:text="${product.soldQuantity} + ' sold'"> 152
+													sold </small>
+											</div>
+										</div>
+										<div class="text-right">
+											<div class="font-weight-bold"
+												th:text="${#numbers.formatDecimal(product.revenue, 0, 'COMMA', 0, 'POINT')} + '₫'">
+												45.6M₫</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Quick Actions -->
+					<div class="card shadow">
+						<div class="card-header py-3">
+							<h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+						</div>
+						<div class="card-body">
+							<div class="d-grid gap-2">
+								<a href="#" class="btn btn-outline-primary btn-block mb-2">
+									<i class="fas fa-plus-circle"></i> Add New Product
+								</a> <a href="#" class="btn btn-outline-success btn-block mb-2">
+									<i class="fas fa-store"></i> Manage Store
+								</a> <a href="#" class="btn btn-outline-info btn-block mb-2"> <i
+									class="fas fa-ticket-alt"></i> Create Discount Code
+								</a> <a href="#" class="btn btn-outline-warning btn-block"> <i
+									class="fas fa-chart-line"></i> View Reports
+								</a>
+							</div>
+
+							<hr class="my-3">
+
+							<div class="text-center">
+								<small class="text-muted"> <i
+									class="fas fa-exclamation-circle"></i> <span
+									class="text-danger font-weight-bold"
+									th:text="${complaintsCount != null ? complaintsCount : 0}">5</span>
+									complaints pending
+								</small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<th:block layout:fragment="scripts">
+		<script
+			src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+		<script th:inline="javascript">
+            /*<![CDATA[*/
+            // Revenue Chart
+            var revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            var revenueData = /*[[${revenueChartData}]]*/ [
+                {label: 'T2', value: 15000000},
+                {label: 'T3', value: 18000000},
+                {label: 'T4', value: 22000000},
+                {label: 'T5', value: 19000000},
+                {label: 'T6', value: 25000000},
+                {label: 'T7', value: 28000000},
+                {label: 'CN', value: 30000000}
+            ];
+
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: revenueData.map(d => d.label),
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: revenueData.map(d => d.value),
+                        borderColor: 'rgb(78, 115, 223)',
+                        backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return (value/1000000) + 'M';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Order Status Chart
+            var statusCtx = document.getElementById('orderStatusChart').getContext('2d');
+            var statusData = /*[[${orderStatusData}]]*/ {
+                pending: 150,
+                confirmed: 320,
+                shipping: 280,
+                completed: 650,
+                cancelled: 123
+            };
+
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Chờ xác nhận', 'Hoàn thành', 'Đang giao', 'Đã hủy'],
+                    datasets: [{
+                        data: [statusData.pending, statusData.completed, statusData.shipping, statusData.cancelled],
+                        backgroundColor: [
+                            'rgb(78, 115, 223)',
+                            'rgb(28, 200, 138)',
+                            'rgb(246, 194, 62)',
+                            'rgb(231, 74, 59)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            /*]]>*/
+        </script>
+	</th:block>
+</body>
+</html>

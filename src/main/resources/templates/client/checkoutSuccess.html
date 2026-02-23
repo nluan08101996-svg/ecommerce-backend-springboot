@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title>Payment Successful</title>
+</head>
+<body>
+	<section layout:fragment="content" class="container py-5">
+		<div class="text-center">
+			<h2 class="text-success mb-3">🎉 Payment Successful!</h2>
+			<p th:text="${message}">Your order has been successfully paid.</p>
+
+			<div class="card mt-4 shadow-sm">
+				<div class="card-body">
+					<h5 class="card-title">Order Information</h5>
+					<ul class="list-unstyled text-start">
+						<li><strong>Order ID:</strong> <span th:text="${orderId}"></span></li>
+<!-- 						<li><strong>Amount:</strong> <span th:text="${amount}"></span>
+							VND</li> -->
+						<li><strong>Status:</strong> Paid</li>
+					</ul>
+				</div>
+			</div>
+
+			<a href="/" class="btn btn-primary mt-4">Back to Home</a> <a
+				href="/account" class="btn btn-outline-secondary mt-4">View
+				Orders</a>
+		</div>
+	</section>
+</body>
+</html>

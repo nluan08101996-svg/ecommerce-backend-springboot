@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title layout:fragment="title">Flash Sales</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+:root {
+	--fs-orange: #ee4d2d;
+	--fs-orange2: #ff7337;
+	--fs-bg: #f5f5f5;
+	--fs-card: #ffffff;
+	--fs-text: #1f2937;
+	--fs-muted: #6b7280;
+	--fs-border: #e5e7eb;
+}
+
+.fs-page {
+	background: var(--fs-bg)
+}
+
+.fs-hero {
+	background: linear-gradient(135deg, var(--fs-orange), var(--fs-orange2));
+	color: #fff;
+	border-radius: 18px;
+	padding: 18px 18px;
+	box-shadow: 0 10px 25px rgba(238, 77, 45, .18);
+}
+
+.fs-hero .title {
+	font-weight: 800;
+	letter-spacing: .2px;
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+
+.fs-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	background: rgba(255, 255, 255, .18);
+	border: 1px solid rgba(255, 255, 255, .25);
+	padding: .4rem .75rem;
+	border-radius: 999px;
+	font-size: .9rem;
+}
+
+.fs-countdown {
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+	font-weight: 700;
+}
+
+.fs-timer {
+	display: inline-flex;
+	gap: .35rem;
+	align-items: center;
+}
+
+.fs-box {
+	min-width: 34px;
+	text-align: center;
+	background: #111827;
+	border-radius: 8px;
+	padding: .25rem .35rem;
+	line-height: 1.2;
+	font-variant-numeric: tabular-nums;
+}
+
+.fs-card {
+	background: var(--fs-card);
+	border: 1px solid var(--fs-border);
+	border-radius: 16px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+	overflow: hidden;
+}
+
+.fs-tabs {
+	display: flex;
+	gap: .5rem;
+	flex-wrap: wrap;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--fs-border);
+	background: linear-gradient(180deg, #fff, #fafbff);
+}
+
+.fs-tab {
+	border: 1px solid var(--fs-border);
+	background: #fff;
+	color: var(--fs-text);
+	padding: .45rem .9rem;
+	border-radius: 999px;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.fs-tab.active {
+	border-color: var(--fs-orange);
+	color: #fff;
+	background: var(--fs-orange);
+}
+
+.fs-toolbar {
+	padding: 14px 14px;
+	border-bottom: 1px solid var(--fs-border);
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+	align-items: end;
+}
+
+.fs-toolbar .form-control, .fs-toolbar .form-select {
+	border: 1px solid #cbd5e1;
+	border-radius: 12px;
+}
+
+.fs-toolbar .form-control:focus, .fs-toolbar .form-select:focus {
+	box-shadow: none;
+	border-color: var(--fs-orange);
+}
+
+.btn-fs {
+	background: var(--fs-orange);
+	border-color: var(--fs-orange);
+}
+
+.btn-fs:hover {
+	background: #d63f24;
+	border-color: #d63f24
+}
+
+.product-card {
+	background: #fff;
+	border: 1px solid var(--fs-border);
+	border-radius: 14px;
+	overflow: hidden;
+	box-shadow: 0 6px 16px rgba(15, 23, 42, .06);
+	transition: transform .12s ease, box-shadow .12s ease;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+}
+
+.product-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 24px rgba(15, 23, 42, .10);
+}
+
+.product-thumb {
+	background: #fff;
+	display: block;
+	padding: 10px;
+	border-bottom: 1px solid var(--fs-border);
+}
+
+.price-row {
+	display: flex;
+	align-items: baseline;
+	gap: .5rem;
+	flex-wrap: wrap
+}
+
+.price-sale {
+	color: var(--fs-orange);
+	font-weight: 800
+}
+
+.price-old {
+	color: var(--fs-muted);
+	text-decoration: line-through;
+	font-size: .9rem
+}
+
+.badge-discount {
+	background: rgba(238, 77, 45, .10);
+	color: var(--fs-orange);
+	border: 1px solid rgba(238, 77, 45, .25);
+	padding: .15rem .5rem;
+	border-radius: 999px;
+	font-weight: 700;
+	font-size: .85rem;
+}
+
+.progress-wrap {
+	margin-top: .4rem
+}
+
+.progress {
+	height: 8px;
+	border-radius: 999px
+}
+
+.progress-bar {
+	background: var(--fs-orange)
+}
+
+.stock-text {
+	font-size: .85rem;
+	color: var(--fs-muted)
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="fs-page">
+			<div class="container py-4">
+
+				<!-- HERO -->
+				<div
+					class="fs-hero mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+					<div>
+						<h3 class="title">⚡ Flash Sale</h3>
+						<div class="mt-2 d-flex flex-wrap gap-2">
+							<span class="fs-pill"> <span>Event:</span> <b
+								th:text="${flashSale != null ? flashSale.flashSaleName : 'Today Deals'}">Today
+									Deals</b>
+							</span> <span class="fs-pill"> <span>Status:</span> <b
+								th:text="${status != null ? status : 'ONGOING'}">ONGOING</b>
+							</span>
+						</div>
+					</div>
+
+					<!-- ✅ HERO Countdown (lấy start/end từ flashSaleMap giống Home) -->
+					<div class="fs-pill" th:if="${!#lists.isEmpty(results)}"
+						th:with="p0=${results[0]},
+              fs0=${flashSaleMap != null ? flashSaleMap[p0.productId] : null}">
+						<div class="fs-countdown">
+							<!-- ✅ thêm state để JS đổi chữ -->
+							<span class="fs-state" id="fsState">Ends in</span>
+
+							<!-- ✅ data-start / data-end nằm ở #fsTimer -->
+							<span class="fs-timer" id="fsTimer"
+								th:attr="data-start=${fs0 != null && fs0.startDate != null ? #temporals.format(fs0.startDate,'yyyy-MM-dd''T''HH:mm:ss') : ''},
+                   data-end=${fs0 != null && fs0.endDate != null ? #temporals.format(fs0.endDate,'yyyy-MM-dd''T''HH:mm:ss') : ''}">
+								<span class="fs-box" id="fsH">00</span> : <span class="fs-box"
+								id="fsM">00</span> : <span class="fs-box" id="fsS">00</span>
+							</span>
+						</div>
+					</div>
+
+					<!-- results rỗng -->
+					<div class="fs-pill" th:if="${#lists.isEmpty(results)}">
+						<div class="fs-countdown">
+							<span class="fs-state">Ends in</span> <span class="fs-timer">
+								<span class="fs-box">00</span> : <span class="fs-box">00</span>
+								: <span class="fs-box">00</span>
+							</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- CARD -->
+				<div class="fs-card">
+
+					<!-- TABS -->
+					<div class="fs-tabs">
+						<a class="fs-tab"
+							th:classappend="${status == null || status == 'ONGOING'} ? ' active'"
+							th:href="@{/flashsales(status='ONGOING', page=1, sortBy=${sortBy}, q=${q})}">
+							ONGOING </a> <a class="fs-tab"
+							th:classappend="${status == 'UPCOMING'} ? ' active'"
+							th:href="@{/flashsales(status='UPCOMING', page=1, sortBy=${sortBy}, q=${q})}">
+							UPCOMING </a> <a class="fs-tab"
+							th:classappend="${status == 'ENDED'} ? ' active'"
+							th:href="@{/flashsales(status='ENDED', page=1, sortBy=${sortBy}, q=${q})}">
+							ENDED </a>
+					</div>
+
+					<!-- TOOLBAR -->
+					<div class="fs-toolbar">
+						<form class="row g-2 w-100" method="get"
+							th:action="@{/flashsales}">
+							<input type="hidden" name="status" th:value="${status}" />
+
+							<div class="col-12 col-md-5">
+								<label class="form-label mb-1 fw-semibold">Search</label> <input
+									class="form-control" type="search" name="q"
+									placeholder="Search products in flash sale..." th:value="${q}">
+							</div>
+
+							<div class="col-12 col-md-4">
+								<label class="form-label mb-1 fw-semibold">Sort by</label> <select
+									class="form-select" name="sortBy">
+									<option value="popular"
+										th:selected="${sortBy == null || sortBy == 'popular'}">Popular</option>
+									<option value="newest" th:selected="${sortBy == 'newest'}">Newest</option>
+									<option value="priceAsc" th:selected="${sortBy == 'priceAsc'}">Price:
+										Low to High</option>
+									<option value="priceDesc"
+										th:selected="${sortBy == 'priceDesc'}">Price: High to
+										Low</option>
+									<option value="discount" th:selected="${sortBy == 'discount'}">Highest
+										Discount</option>
+								</select>
+							</div>
+
+							<div class="col-6 col-md-1 d-grid">
+								<label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+								<button class="btn btn-fs btn-primary" type="submit">Apply</button>
+							</div>
+
+							<div class="col-6 col-md-2 d-grid">
+								<label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+								<a class="btn btn-outline-secondary"
+									th:href="@{/flashsales(status=${status})}">Reset</a>
+							</div>
+						</form>
+					</div>
+
+					<!-- CONTENT -->
+					<div class="p-3">
+
+						<!-- Empty -->
+						<div class="text-center py-5" th:if="${#lists.isEmpty(results)}">
+							<h5 class="fw-bold mb-2">No flash sale products found.</h5>
+							<p class="text-muted mb-0">Try changing filters or check
+								other tabs.</p>
+						</div>
+
+						<!-- Grid -->
+						<div class="row g-3" th:if="${!#lists.isEmpty(results)}">
+							<div class="col-6 col-md-4 col-lg-3" th:each="p : ${results}">
+								<div class="product-card">
+									<a class="product-thumb"
+										th:href="@{/productdetails/{id}(id=${p.productId})}"> <img
+										class="w-100" style="height: 200px; object-fit: contain;"
+										th:src="${#strings.isEmpty(p.image) ? '/images/no-image.png' : '/uploads/' + p.image}"
+										alt="Product">
+									</a>
+
+									<div class="p-2 flex-grow-1 d-flex flex-column">
+										<div class="fw-semibold text-truncate"
+											th:text="${p.productName}">Product name</div>
+
+										<div class="mt-2 price-row">
+											<div class="price-sale"
+												th:text="${flashSaleMap != null && flashSaleMap[p.productId] != null && flashSaleMap[p.productId].salePrice != null
+													? '₫' + #numbers.formatDecimal(flashSaleMap[p.productId].salePrice,0,'COMMA',0,'POINT')
+													: (priceMap != null && priceMap[p.productId] != null
+														? '₫' + #numbers.formatDecimal(priceMap[p.productId],0,'COMMA',0,'POINT')
+														: '—')}">₫0</div>
+
+											<div class="price-old"
+												th:if="${flashSaleMap != null && flashSaleMap[p.productId] != null
+													&& flashSaleMap[p.productId].basePrice != null
+													&& flashSaleMap[p.productId].salePrice != null
+													&& flashSaleMap[p.productId].basePrice > flashSaleMap[p.productId].salePrice}"
+												th:text="${'₫' + #numbers.formatDecimal(flashSaleMap[p.productId].basePrice,0,'COMMA',0,'POINT')}">₫0</div>
+
+											<span class="badge-discount"
+												th:if="${flashSaleMap != null && flashSaleMap[p.productId] != null && flashSaleMap[p.productId].percern != null}"
+												th:text="${'-' + flashSaleMap[p.productId].percern + '%'}">-10%</span>
+										</div>
+
+										<div class="mt-auto pt-2 d-flex gap-2">
+											<a class="btn btn-sm btn-outline-dark w-100"
+												th:href="@{/productdetails/{id}(id=${p.productId})}">View</a>
+											<a class="btn btn-sm btn-fs btn-primary w-100"
+												th:href="@{/productdetails/{id}(id=${p.productId})}">Buy</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Pagination -->
+						<div class="mt-4" th:if="${totalPages != null && totalPages > 1}">
+							<nav aria-label="Page navigation">
+								<ul class="pagination justify-content-center mb-0">
+
+									<li class="page-item" th:classappend="${page <= 1}? 'disabled'">
+										<a class="page-link"
+										th:href="@{/flashsales(status=${status}, q=${q}, sortBy=${sortBy}, page=${page > 1 ? page-1 : 1})}">
+											<span class="ion-android-arrow-dropleft"></span>
+									</a>
+									</li>
+
+									<li class="page-item"
+										th:each="i : ${#numbers.sequence(1, totalPages)}"
+										th:classappend="${i == page}? 'active'"><a
+										class="page-link"
+										th:href="@{/flashsales(status=${status}, q=${q}, sortBy=${sortBy}, page=${i})}"
+										th:text="${i}">1</a></li>
+
+									<li class="page-item"
+										th:classappend="${page >= totalPages}? 'disabled'"><a
+										class="page-link"
+										th:href="@{/flashsales(status=${status}, q=${q}, sortBy=${sortBy}, page=${page < totalPages ? page+1 : totalPages})}">
+											<span class="ion-android-arrow-dropright"></span>
+									</a></li>
+
+								</ul>
+							</nav>
+						</div>
+
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+(function() {
+  const timerEl = document.getElementById('fsTimer');   // ✅ đúng element có data-start/data-end
+  if (!timerEl) return;
+
+  const stateEl = document.getElementById('fsState');
+  const hEl = document.getElementById('fsH');
+  const mEl = document.getElementById('fsM');
+  const sEl = document.getElementById('fsS');
+
+  const parseDT = (s) => {
+    if (!s) return null;
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  };
+
+  const pad = (n) => String(n).padStart(2, '0');
+
+  const setZero = (label) => {
+    if (stateEl && label) stateEl.textContent = label;
+    if (hEl) hEl.textContent = '00';
+    if (mEl) mEl.textContent = '00';
+    if (sEl) sEl.textContent = '00';
+  };
+
+  const update = () => {
+    const start = parseDT(timerEl.getAttribute('data-start'));
+    const end   = parseDT(timerEl.getAttribute('data-end'));
+    if (!start || !end) { setZero('Ended'); return false; }
+
+    const now = new Date();
+    let diffMs = 0;
+
+    if (now < start) {
+      if (stateEl) stateEl.textContent = 'Starts in';
+      diffMs = start - now;
+    } else if (now <= end) {
+      if (stateEl) stateEl.textContent = 'Ends in';
+      diffMs = end - now;
+    } else {
+      setZero('Ended');
+      return false;
+    }
+
+    const sec = Math.floor(diffMs / 1000);
+    const hh = Math.floor(sec / 3600);
+    const mm = Math.floor((sec % 3600) / 60);
+    const ss = sec % 60;
+
+    if (hEl) hEl.textContent = pad(hh);
+    if (mEl) mEl.textContent = pad(mm);
+    if (sEl) sEl.textContent = pad(ss);
+
+    return true;
+  };
+
+  let t = null;
+  const tick = () => {
+    const running = update();
+    if (!running && t) clearInterval(t);
+  };
+
+  tick();
+  t = setInterval(tick, 1000);
+})();
+		</script>
+	</div>
+
+</body>
+</html>

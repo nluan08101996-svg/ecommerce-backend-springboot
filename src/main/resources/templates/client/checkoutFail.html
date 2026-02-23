@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title>Payment Failed</title>
+</head>
+<body>
+	<section layout:fragment="content" class="container py-5">
+		<div class="text-center">
+			<h2 class="text-danger mb-3">❌ Payment Failed</h2>
+			<p th:text="${message}">An error occurred during the payment
+				process.</p>
+
+			<div class="alert alert-warning mt-4">Please try again or
+				choose a different payment method.</div>
+
+			<a href="/" class="btn btn-outline-secondary mt-4">Back to Home</a>
+		</div>
+	</section>
+</body>
+</html>

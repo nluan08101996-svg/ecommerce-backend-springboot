@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+
+<head>
+<title layout:fragment="title">Edit Category</title>
+
+<style>
+/* CSS đã có */
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Header -->
+				<div class="lz-page-header">
+					<div>
+						<h3>✏️ Edit Category</h3>
+						<div class="small text-white-50 mt-1">Update the name,
+							parent category, status, image, and advanced options for this
+							category.</div>
+					</div>
+					<div>
+						<a th:href="@{/admin/category/}"
+							class="btn btn-light btn-sm lz-btn-secondary"> ⬅ Back to list</a>
+					</div>
+				</div>
+
+				<!-- Main Card -->
+				<div class="card shadow-sm border-0 mb-3">
+					<div class="card-body">
+
+						<!-- Alerts -->
+						<div th:if="${error}" class="alert alert-danger py-2 mb-3"
+							th:text="${error}"></div>
+						<div th:if="${success}" class="alert alert-success py-2 mb-3"
+							th:text="${success}"></div>
+
+						<form th:action="@{/admin/category/edit}" method="post"
+							enctype="multipart/form-data" th:object="${category}">
+							<!-- Hidden ID -->
+							<input type="hidden" th:field="*{categoryId}" />
+
+							<div class="row g-4">
+								<!-- Left column: main info -->
+								<div class="col-lg-7">
+									<div class="lz-card-title">
+										<span class="icon">🧾</span> <span>Basic Information</span>
+									</div>
+
+									<!-- Category Name -->
+									<div class="mb-3">
+										<label class="form-label">Category Name <span
+											class="text-danger">*</span></label> <input type="text"
+											class="form-control" th:field="*{categoryName}"
+											placeholder="Enter category name..." required>
+									</div>
+
+									<!-- Parent Category -->
+									<div class="mb-3">
+										<label class="form-label">Parent Category (optional)</label> <select
+											name="parentID" class="form-select"
+											th:disabled="${category.parentCategory != null or isParent}">
+											<option value="">-- None (Root category) --</option>
+											<option th:each="p : ${categories}"
+												th:value="${p.categoryId}" th:text="${p.categoryName}"
+												th:selected="${category.parentCategory != null and category.parentCategory == p.categoryId}"
+												th:disabled="${p.categoryId == category.categoryId}">
+												<!-- Disable if same parent -->
+											</option>
+										</select>
+
+										<!-- Hidden input for current parent ID when select is disabled -->
+										<input type="hidden" name="parentID"
+											th:if="${category.parentCategory != null or isParent}"
+											th:value="${category.parentCategory}" />
+
+										<!-- Display messages when parent is set -->
+										<div class="form-text"
+											th:if="${category.parentCategory != null}">This
+											category already belongs to a parent. Parent cannot be
+											changed.</div>
+
+										<div class="form-text" th:if="${isParent}">This category
+											has subcategories. You cannot change its parent.</div>
+									</div>
+
+									<!-- Description -->
+									<div class="mb-3">
+										<label class="form-label">Description</label>
+										<textarea class="form-control" rows="4" name="description"
+											th:text="*{description}"
+											placeholder="Write a short description for this category..."></textarea>
+									</div>
+								</div>
+
+								<!-- Right column: status, sort, image, options -->
+								<div class="col-lg-5">
+									<div class="lz-card-title">
+										<span class="icon">⚙️</span> <span>Settings & Display</span>
+									</div>
+
+									<!-- Sort + Status -->
+									<div class="row g-3">
+										<div class="col-6">
+											<label class="form-label">Display Order</label> <input
+												type="number" min="0" class="form-control"
+												th:field="*{sortOrder}" placeholder="e.g., 0, 1, 2...">
+										</div>
+										<div class="col-6">
+											<label class="form-label">Status</label> <select
+												class="form-select" th:field="*{status}">
+												<option th:value="1">Visible</option>
+												<option th:value="0">Hidden</option>
+											</select>
+										</div>
+									</div>
+
+									<div class="lz-divider"></div>
+
+									<!-- Category Image -->
+									<div class="mb-3">
+										<label class="form-label">Category Image</label>
+										<div class="d-flex align-items-center gap-3">
+											<div>
+												<input type="file" class="form-control" name="imageFile"
+													accept="image/*">
+												<div class="form-text">Choose a new image if you want
+													to replace the current one.</div>
+											</div>
+
+											<!-- Current image preview -->
+											<div th:if="*{image} != null">
+												<img th:src="@{${category.image}}" alt="Category image"
+													class="lz-image-preview">
+											</div>
+										</div>
+									</div>
+
+									<div class="lz-divider"></div>
+
+									<!-- Category Options: key-value UI -->
+									<div class="mb-3">
+										<label
+											class="form-label d-flex justify-content-between align-items-center">
+											<span>Category Options (key → value)</span>
+											<button type="button" id="btnAddOption"
+												class="btn btn-sm btn-outline-primary">+ Add</button>
+										</label>
+
+										<div id="optionsContainer" class="d-flex flex-column gap-2"
+											th:data-initial="*{categoryOption}"></div>
+
+										<!-- Hidden input submitted to server -->
+										<input type="hidden" name="categoryOption" id="categoryOption">
+
+										<div class="lz-json-hint mt-1">
+											Advanced options (JSON key-value). Example:
+											<code>{"icon":"phone","highlight":true}</code>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Footer -->
+							<div
+								class="d-flex justify-content-between align-items-center mt-4">
+								<div class="lz-badge-status">
+									<span>🕒 Last updated:</span> <span
+										th:text="${category.updatedAt != null ?
+                                                #temporals.format(category.updatedAt, 'dd/MM/yyyy HH:mm') :
+                                                'Not available'}">
+										--/--/---- --:-- </span>
+								</div>
+
+								<div class="d-flex gap-2">
+									<a th:href="@{/admin/category/}"
+										class="btn btn-outline-secondary lz-btn-secondary"> Cancel</a>
+									<button type="submit" class="btn btn-primary lz-btn-primary">
+										💾 Save Changes</button>
+								</div>
+							</div>
+						</form>
+					</div>
+					<!-- /card-body -->
+				</div>
+				<!-- /card -->
+			</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script>
+        (function () {
+            const btnAddOption = document.getElementById("btnAddOption");
+            const optionsContainer = document.getElementById("optionsContainer");
+            const hiddenOption = document.getElementById("categoryOption");
+            let optionCount = 0;
+            const MAX_OPTIONS = 10;
+
+            function createOptionRow(keyVal, valueVal) {
+                const div = document.createElement("div");
+                div.className = "input-group";
+
+                const key = document.createElement("input");
+                key.className = "form-control";
+                key.placeholder = "Key (e.g., opt1)";
+                key.dataset.role = "key";
+                key.value = keyVal || "";
+
+                const val = document.createElement("input");
+                val.className = "form-control";
+                val.placeholder = "Value (e.g., Brand)";
+                val.dataset.role = "value";
+                val.value = valueVal || "";
+
+                const rm = document.createElement("button");
+                rm.type = "button";
+                rm.className = "btn btn-outline-danger";
+                rm.textContent = "×";
+                rm.onclick = () => {
+                    div.remove();
+                    optionCount--;
+                };
+
+                div.appendChild(key);
+                div.appendChild(val);
+                div.appendChild(rm);
+                return div;
+            }
+
+            // Load categoryOption from server (JSON) -> render key/value rows
+            (function loadInitialOptions() {
+                const initialJson = optionsContainer.dataset.initial;
+                if (!initialJson) return;
+                try {
+                    const obj = JSON.parse(initialJson);
+                    Object.entries(obj).forEach(([k, v]) => {
+                        const row = createOptionRow(k, v ?? "");
+                        optionsContainer.appendChild(row);
+                        optionCount++;
+                    });
+                } catch (e) {
+                    console.error("Invalid categoryOption JSON:", e);
+                }
+            })();
+
+            btnAddOption.addEventListener("click", () => {
+                if (optionCount >= MAX_OPTIONS) {
+                    alert("You can add up to " + MAX_OPTIONS + " options only!");
+                    return;
+                }
+                optionCount++;
+                optionsContainer.appendChild(createOptionRow());
+            });
+
+            // Build JSON before submit
+            const form = document.querySelector("form[th\\:action='@{/admin/category/edit}']") || document.querySelector("form[action$='/category/edit']");
+
+            (form || document.querySelector("form")).addEventListener("submit", (e) => {
+                const obj = {};
+                let valid = true;
+
+                optionsContainer.querySelectorAll(".input-group").forEach(row => {
+                    const k = row.querySelector("input[data-role='key']").value.trim();
+                    const v = row.querySelector("input[data-role='value']").value.trim();
+                    if (k) {
+                        if (obj[k] !== undefined) {
+                            alert("Duplicate key: '" + k + "'");
+                            valid = false;
+                            return;
+                        }
+                        obj[k] = v || "";
+                    }
+                });
+
+                if (!valid) {
+                    e.preventDefault();
+                    return;
+                }
+
+                hiddenOption.value = Object.keys(obj).length ? JSON.stringify(obj) : "";
+            });
+        })();
+    </script>
+	</div>
+</body>
+</html>

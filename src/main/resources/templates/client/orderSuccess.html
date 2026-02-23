@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+    <title>Purchase successful</title>
+</head>
+<body>
+<section layout:fragment="content" class="container py-5">
+    <div class="text-center">
+        <h2 class="text-success mb-3">🎉 Purchase successful!</h2>
+        <p th:text="${message}">Your order has been placed successfully.</p>
+
+        <div class="card mt-4 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Order information</h5>
+                <ul class="list-unstyled text-start">
+<!--                     <li><strong>Số tiền:</strong> <span th:text="${amount}"></span> VNĐ</li> -->
+<!--                     <li><strong>Trạng thái:</strong> Đã thanh toán</li> -->
+                </ul>
+            </div>
+        </div>
+
+        <a href="/" class="btn btn-primary mt-4">Back to homepage</a>
+        <a href="/account" class="btn btn-outline-secondary mt-4">View order</a>
+    </div>
+</section>
+</body>
+</html>

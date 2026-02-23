@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Commission management</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" th:href="@{/admin/style/style.css}" />
+
+<style>
+ 		.main-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+        .current-rate-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .rate-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+        }
+        .badge-active {
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        .badge-inactive {
+            background: #6c757d;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .history-table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .history-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-update {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+            color: white;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .alert-dismissible {
+            border-radius: 10px;
+        }
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		
+    <div class="main-container">
+        <!-- Header -->
+        <div class="header-section">
+            <h1 class="mb-0">
+                <i class="fas fa-chart-line mr-2"></i>
+                Platform Commission Management
+            </h1>
+            <p class="mb-0 mt-2">Update and track commission rate change history</p>
+        </div>
+
+        <div class="p-4">
+            <!-- Success/Error Messages -->
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <!-- Current Rate Card -->
+            <div class="current-rate-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <p class="mb-2 text-white-50">CURRENT COMMISSION RATE</p>
+                        <div class="rate-display" th:text="${currentRate} + '%'">10.00%</div>
+                        <p class="mb-0 mt-2" th:if="${activeRate}">
+                            <i class="far fa-calendar-alt mr-2"></i>
+                            Effective from:
+                            <span th:text="${#temporals.format(activeRate.effectiveFrom, 'dd/MM/yyyy HH:mm')}"></span>
+                        </p>
+                        <p class="mb-0" th:if="${activeRate != null && activeRate.note != null}">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <span th:text="${activeRate.note}"></span>
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-right">
+                        <button type="button" class="btn btn-light btn-lg" data-toggle="modal" data-target="#updateModal">
+                            <i class="fas fa-edit mr-2"></i>
+                            Update
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Section -->
+            <div class="mt-4">
+                <h4 class="mb-3">
+                    <i class="fas fa-history mr-2"></i>
+                    Change History
+                </h4>
+
+                <div class="table-responsive">
+                    <table class="table table-hover history-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Rate (%)</th>
+                                <th>From Date</th>
+                                <th>To Date</th>
+                                <th>Status</th>
+                                <th>Note</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item, iterStat : ${history}">
+                                <td th:text="${iterStat.count}">1</td>
+                                <td>
+                                    <strong th:text="${item.rate} + '%'">10.00%</strong>
+                                </td>
+                                <td th:text="${#temporals.format(item.effectiveFrom, 'dd/MM/yyyy HH:mm')}">
+                                    01/01/2024 00:00
+                                </td>
+                                <td>
+                                    <span th:if="${item.effectiveTo != null}"
+                                          th:text="${#temporals.format(item.effectiveTo, 'dd/MM/yyyy HH:mm')}">
+                                    </span>
+                                    <span th:if="${item.effectiveTo == null}" class="text-muted">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${item.active}" class="badge badge-active">
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        Active
+                                    </span>
+                                    <span th:unless="${item.active}" class="badge badge-inactive">
+                                        Inactive
+                                    </span>
+                                </td>
+                                <td th:text="${item.note}">Initial rate</td>
+                                <td th:text="${#temporals.format(item.createdAt, 'dd/MM/yyyy HH:mm')}">
+                                    01/01/2024 00:00
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(history)}">
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                                    No data available
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+<!-- Update Modal -->
+<div class="modal fade" id="updateModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form  method="post" id="updateForm">
+                <div class="modal-header"
+                     style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit mr-2"></i>
+                        Update Commission Rate
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- New Rate Input -->
+                    <div class="form-group">
+                        <label for="newRate">
+                            <i class="fas fa-percentage mr-1"></i>
+                            New Rate (%)
+                        </label>
+                        <input type="number"
+                               class="form-control"
+                               id="newRate"
+                               step="0.01"
+                               min="0"
+                               max="100"
+                               placeholder="Example: 12.50"
+                               required>
+                        <div class="invalid-feedback"
+                             id="errRate">
+                            Error message
+                        </div>
+                        <small class="form-text text-muted">
+                            Current rate:
+                            <strong th:text="${currentRate} + '%'">10.00%</strong>
+                        </small>
+                    </div>
+
+                    <!-- Note Input -->
+                    <div class="form-group">
+                        <label for="note">
+                            <i class="fas fa-sticky-note mr-1"></i>
+                            Reason for change
+                        </label>
+                        <textarea class="form-control"
+                                  id="note"
+                                  rows="3"
+                                  placeholder="Example: Increase to 12% from Q2/2025 due to new policy"
+                                  required></textarea>
+                        <div class="invalid-feedback"
+                            id="errNote">
+                            Error message
+                        </div>
+                    </div>
+
+                    <!-- Warning -->
+                    <div class="alert alert-warning mb-0">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <strong>Note:</strong> Changes to the commission rate will apply to all new orders.
+                        Existing orders will keep their original commission rate.
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times mr-2"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-update">
+                        <i class="fas fa-save mr-2"></i>
+                        Update
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+	
+
+	<div layout:fragment="scripts">
+		<script>
+        // Auto dismiss alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+
+        // Validate form before submit
+        $('#updateModal form').on('submit', function (e) {
+    e.preventDefault();
+
+    let rate = parseFloat($('#newRate').val());
+
+    let currentRate = /*[[${currentRate}]]*/ 0;
+    let note = $('#note').val().trim();
+
+    // Clear error
+    $('#errRate').text('');
+    $('#errNote').text('');
+
+    // Validate
+    if (rate === currentRate) {
+        $('#errRate').text('New rate must be different from the current rate!');
+        return;
+    }
+
+    if (rate < 0 || rate > 100) {
+        $('#errRate').text('Commission rate must be between 0 and 100!');
+        return;
+    }
+
+    if (!note) {
+        $('#errNote').text('Please enter a reason for the change!');
+        return;
+    }
+
+    // Confirm
+    let check = confirm(
+        'Are you sure you want to update the commission rate from '
+        + currentRate + '% to ' + rate + '% ?'
+    );
+
+    if (!check) return;
+
+    // AJAX submit
+    $.ajax({
+        url: '/admin/commission/update',
+        type: 'POST',
+        data: {
+            rate: rate,
+            note: note
+        },
+        success: function (res) {
+			if(res.success){
+				alert(res.message || 'Commission rate updated successfully!');	
+				location.reload();
+			} else {
+				if(res.err){
+					for (let key in res.err) {
+			            if (!res.err.hasOwnProperty(key)) continue;
+
+			            let message = res.err[key];
+
+			            if (key === 'Rate') {
+			                $('#errRate').text(message);
+			            }
+
+			            if (key === 'Note') {
+			                $('#errNote').text(message);
+			            }
+			        }
+			        return
+				}
+			}
+            
+             // reload to refresh data
+        },
+        error: function (xhr) {
+            alert('Update failed. Please try again!');
+            console.error(xhr.responseText);
+        }
+    });
+});
+    </script>
+	</div>
+
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!-- Tab Return/Refund -->
+<div th:fragment="refundOrderListFragment(refundOrders)">
+  <div th:if="${refundOrders != null and !refundOrders.isEmpty()}"
+       th:attr="
+         data-has-more=${hasMore},
+         data-page=${refundOrders[0].currentPage}
+       ">
+    <div th:each="order : ${refundOrders}">
+      
+      <div class="order-card mb-3 refund-card">
+        <!-- Header -->
+        <div class="order-card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="order-id">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+               Refund the order #<span th:text="${order.orderId}"></span>
+              </span>
+              <div class="order-date mt-1">
+                <i class="bi bi-calendar3 me-1"></i>
+                <span th:text="${#temporals.format(order.requestDate, 'dd/MM/yyyy HH:mm')}"></span>
+              </div>
+            </div>
+            <span class="order-status-badge"
+      th:classappend="${order.refundStatus == 'PENDING' ? 'status-pending' :
+                       order.refundStatus == 'ESCALATED' ? 'status-pending' :
+                       order.refundStatus == 'WAITING_FOR_RETURN' ? 'status-pending' :
+                       order.refundStatus == 'RETURNING' ? 'status-pending' :
+                       order.refundStatus == 'PROCESSING_REFUND' ? 'status-pending' :
+
+                       order.refundStatus == 'SHOP_APPROVED' ? 'status-approved' :
+                       order.refundStatus == 'ADMIN_APPROVED' ? 'status-approved' :
+
+                       order.refundStatus == 'SHOP_REJECTED' ? 'status-rejected' :
+                       order.refundStatus == 'ADMIN_REJECTED' ? 'status-rejected' :
+
+                       order.refundStatus == 'REFUNDED' ? 'status-refunded' :
+                       order.refundStatus == 'CANCEL' ? 'status-cancel' :
+                       'status-default'}">
+            <!-- <span class="order-status-badge"
+                  th:classappend="${order.refundStatus == 'PENDING' ? 'status-pending' :
+                  					order.refundStatus == 'CENCAL' ? 'status-pending' :
+                                   order.refundStatus ==  ? 'status-approved' :
+                                   order.refundStatus == 2 ? 'status-rejected' :
+                                   order.refundStatus == 3 ? 'status-refunded' : 'status-default'}">
+              <i class="bi"
+                 th:classappend="${order.refundStatus == 0 ? 'bi-hourglass-split' :
+                                  order.refundStatus == 1 ? 'bi-check-circle' :
+                                  order.refundStatus == 2 ? 'bi-x-circle' :
+                                  order.refundStatus == 3 ? 'bi-cash-coin' : 'bi-question-circle'}">
+              </i> -->
+              <i class="bi"
+   th:classappend="${order.refundStatus == 'PENDING' ? 'bi-hourglass-split' :
+                    order.refundStatus == 'ESCALATED' ? 'bi-exclamation-triangle' :
+                    order.refundStatus == 'WAITING_FOR_RETURN' ? 'bi-box-arrow-up' :
+                    order.refundStatus == 'RETURNING' ? 'bi-truck' :
+                    order.refundStatus == 'PROCESSING_REFUND' ? 'bi-arrow-repeat' :
+
+                    order.refundStatus == 'SHOP_APPROVED' ? 'bi-check-circle' :
+                    order.refundStatus == 'ADMIN_APPROVED' ? 'bi-check-circle-fill' :
+
+                    order.refundStatus == 'SHOP_REJECTED' ? 'bi-x-circle' :
+                    order.refundStatus == 'ADMIN_REJECTED' ? 'bi-x-circle-fill' :
+
+                    order.refundStatus == 'REFUNDED' ? 'bi-cash-coin' :
+                    order.refundStatus == 'CANCEL' ? 'bi-slash-circle' :
+                    'bi-question-circle'}">
+</i>
+              <span th:text="${order.refundStatus}"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Refund body -->
+        <div class="order-card-body">
+          <div class="d-flex flex-column gap-2">
+            <div>
+              <i class="bi bi-cash me-2"></i>
+              <span>Refund amount: </span>
+<b class="text-success"
+th:text="${#numbers.formatDecimal(order.refundAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">0₫</b>
+</div>
+<div>
+<i class="bi bi-chat-left-dots me-2"></i>
+<span>Refund reason: </span>
+<span th:text="${order.reason}">Not as described</span>
+</div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <!-- <div class="order-card-footer d-flex justify-content-end gap-2">
+          <a
+						th:href="@{'/refund/' + ${order.orderId}}"
+						class="btn btn-outline-primary btn-sm">Chi tiết</a>
+          <button class="btn btn-outline-danger btn-sm"
+                  th:if="${order.refundStatus == 'PENDING'}">
+            <i class="bi bi-x-circle me-1"></i>Hủy yêu cầu
+          </button>
+          <button class="btn btn-outline-danger btn-sm"
+                  th:if="${order.refundStatus == 'WAITING_FOR_RETURN'}">
+            <i class="bi bi-x-circle me-1"></i>APPROVED
+          </button>
+          <button class="btn btn-outline-danger btn-sm"
+                  th:if="${order.refundStatus == 'ESCALATED'}">
+            <i class="bi bi-x-circle me-1"></i>APPROVED
+          </button>
+        </div> -->
+        <div class="order-card-footer d-flex justify-content-end gap-2">
+    
+		    <!-- Chi tiết -->
+		    <a th:href="@{'/refund/' + ${order.orderId}}"
+		       class="btn btn-outline-primary btn-sm">
+		        Details
+		    </a>
+		
+		    <!-- HỦY YÊU CẦU (chỉ khi PENDING) -->
+		    <button class="btn btn-outline-danger btn-sm"
+		            th:if="${order.refundStatus == 'PENDING'}"
+		             th:onclick="'cancelRefund(' + ${order.refundId} + ')'">
+		        <i class="bi bi-x-circle me-1"></i>
+		        Cancel request
+		    </button>
+		
+		    <!-- YÊU CẦU ADMIN XỬ LÝ (chỉ khi ESCALATED) -->
+		    <button class="btn btn-outline-warning btn-sm"
+        th:if="${order.refundStatus == 'ESCALATED'
+                and order.shopRejectedAt != null
+                and T(java.time.Duration)
+                    .between(order.shopRejectedAt, T(java.time.LocalDateTime).now())
+                    .toHours() <= 24}"
+        th:onclick="|submitEscalate(${order.refundId})|">
+    <i class="bi bi-shield-exclamation me-1"></i>
+    Request Admin
+</button>
+		</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div th:unless="${refundOrders != null and !refundOrders.isEmpty()}" class="empty-state">
+    <i class="bi bi-arrow-counterclockwise"></i>
+    <h5>No Refund Requests</h5>
+	<p>You have not requested a refund for any orders</p>
+  </div>
+</div>
+<!-- scripts -->
+	<div layout:fragment="scripts" th:inline="javascript">
+
+		<!-- inject server JSON (controller should add these strings) -->
+		<script th:inline="javascript">
+			function cancelRefund(refundId) {
+				if (!confirm('Are you sure you want to cancel this refund?'))
+					return;
+				$.post('/refund/cancel', {
+					refundId : refundId
+				}, function(res) {
+					alert('Refund cancelled successfully!');
+					location.reload();
+				}).fail(function() {
+					alert('Error cancelling refund.');
+				});
+			}
+
+			function confirmReturning(refundId) {
+				if (!confirm('Confirm that you have returned the item?'))
+					return;
+				$.post('refund/confirm-return', {
+					refundId : refundId
+				}, function(res) {
+					alert('Return confirmed!');
+					location.reload();
+				}).fail(function() {
+					alert('Error confirming return.');
+				});
+			}
+			function submitEscalate(id) {
+	        	 if (!confirm('Are you sure you want to send it to the administrator?')) return;
+	            
+	            $.ajax({
+	                url: '/refund/escalate',
+	                type: 'POST',
+	                data: { refundId: refundId },
+	                success: function(res) {
+						if(res.success){
+							Swal.fire({
+								icon: 'success',
+								title: 'Success!',
+								text: res.message || 'Escalation submitted',
+								timer: 2000,
+								showConfirmButton: false
+							}).then(() => {
+								location.reload();
+							});
+						}else {
+							Swal.fire({
+								icon: 'error',
+								title: 'Failed!',
+								text: res.message || 'Failed',
+								timer: 2000,
+								showConfirmButton: false
+							});
+						}
+	                	
+	                  
+	                    
+	                },
+	                error: function(xhr) {
+	                	Swal.fire({
+							icon: 'error',
+							title: 'Failed!',
+							text: xhr.responseJSON?.message || 'Failed',
+							timer: 2000,
+							showConfirmButton: false
+						})
+	                  
+	                }
+	            });
+	        }
+		</script>
+	</div>
+</body>
+</html>

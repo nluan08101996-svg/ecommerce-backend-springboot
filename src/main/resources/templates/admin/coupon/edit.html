@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Edit Coupon</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<div>
+						<h3 class="fw-bold text-primary"
+							th:text="${mode == 'FREESHIP'} ? '✏️ Edit Free Shipping Coupon' : '✏️ Edit Platform Coupon'">
+							✏️ Edit Coupon</h3>
+						<small class="text-muted">Admin / Coupons / Edit</small>
+					</div>
+
+					<div class="d-flex gap-2">
+						<!-- Toggle giống Create: PLATFORM + FREESHIP -->
+						<a class="btn btn-outline-primary rounded-pill px-3"
+							th:href="@{|/admin/coupons/${form.couponID}/edit?mode=PLATFORM|}"
+							th:classappend="${mode == 'PLATFORM'} ? ' active'"> PLATFORM
+						</a> <a class="btn btn-outline-success rounded-pill px-3"
+							th:href="@{|/admin/coupons/${form.couponID}/edit?mode=FREESHIP|}"
+							th:classappend="${mode == 'FREESHIP'} ? ' active'"> FREE
+							SHIPPING </a> <a th:href="@{/admin/coupons/index}"
+							class="btn btn-light border rounded-pill px-3 shadow-sm">←
+							Back</a>
+					</div>
+				</div>
+
+				<div class="card shadow-lg border-0 rounded-4">
+					<div class="card-body p-4">
+
+						<form id="editCouponForm"
+							th:action="@{|/admin/coupons/${form.couponID}/edit|}"
+							method="post" th:object="${form}" class="needs-validation"
+							th:attr="data-mode=${mode}">
+
+							<input type="hidden" th:if="${_csrf != null}"
+								th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+							<!-- Keep couponType in sync with toggle -->
+							<input type="hidden" th:field="*{couponType}" th:value="${mode}" />
+
+							<!-- ERROR SUMMARY -->
+							<div th:if="${#fields.hasErrors()}"
+								class="alert alert-danger rounded-3">
+								<strong>Please fix the errors below.</strong>
+								<ul class="mb-0">
+									<li th:each="e : ${#fields.errors('*')}" th:text="${e}"></li>
+								</ul>
+							</div>
+
+							<!-- Hint when FREESHIP -->
+							<div th:if="${mode == 'FREESHIP'}"
+								class="alert alert-info rounded-3">
+								Free shipping coupon: Discount Type will always be <b>AMOUNT</b>
+								and Discount Value is <b>the maximum supported shipping fee</b>.
+							</div>
+
+							<div class="row g-3">
+								<div class="col-md-6">
+									<div class="form-floating">
+										<input type="text" th:field="*{code}"
+											class="form-control rounded-3" placeholder="Coupon Code">
+										<label>Coupon Code</label>
+										<div class="text-danger small" th:errors="*{code}"></div>
+									</div>
+								</div>
+
+								<!-- PLATFORM: select discountType -->
+								<div class="col-md-6" id="editDiscountTypeSelectWrap"
+									th:if="${mode != 'FREESHIP'}">
+									<div class="form-floating">
+										<select id="editDiscountType" th:field="*{discountType}"
+											class="form-select rounded-3">
+											<option value="PERCENT">Percent (%)</option>
+											<option value="AMOUNT">Amount (₫)</option>
+										</select> <label>Discount Type</label>
+										<div class="text-danger small" th:errors="*{discountType}"></div>
+									</div>
+								</div>
+
+								<!-- FREESHIP: locked AMOUNT -->
+								<div class="col-md-6" id="editDiscountTypeFixedWrap"
+									th:if="${mode == 'FREESHIP'}">
+									<input type="hidden" name="discountType" value="AMOUNT" />
+									<div class="form-floating">
+										<input type="text" class="form-control rounded-3"
+											value="AMOUNT (₫)" disabled /> <label>Discount Type</label>
+										<div class="form-text text-muted">Free shipping always
+											uses AMOUNT to cap the maximum shipping fee support.</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- DISCOUNT FIELDS -->
+							<div class="row g-3 mt-1">
+								<div class="col-md-4">
+									<div class="form-floating">
+										<input id="editDiscountValue" type="number" step="0.01"
+											th:field="*{discountValue}" class="form-control rounded-3"
+											placeholder="Value"> <label
+											id="editDiscountValueLabel">Discount Value</label>
+										<div class="text-danger small" th:errors="*{discountValue}"></div>
+									</div>
+								</div>
+
+								<!-- MaxDiscount wrapper -->
+								<div class="col-md-4" id="editMaxDiscountWrap">
+									<div class="form-floating">
+										<input id="editMaxDiscount" type="number" step="0.01"
+											th:field="*{maxDiscount}" class="form-control rounded-3"
+											placeholder="Max Discount"> <label>Max
+											Discount (optional)</label>
+										<div class="text-danger small" th:errors="*{maxDiscount}"></div>
+									</div>
+								</div>
+
+								<div class="col-md-4">
+									<div class="form-floating">
+										<input type="number" step="0.01" th:field="*{minOrderAmount}"
+											class="form-control rounded-3" placeholder="Min Order Amount">
+										<label>Min Order Amount</label>
+										<div class="text-danger small" th:errors="*{minOrderAmount}"></div>
+									</div>
+								</div>
+							</div>
+
+							<!-- DATES -->
+							<div class="row g-3 mt-1">
+								<div class="col-md-6">
+									<div class="form-floating">
+										<input type="datetime-local" th:field="*{startDate}"
+											class="form-control rounded-3"> <label>Start
+											Date</label>
+										<div class="text-danger small" th:errors="*{startDate}"></div>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-floating">
+										<input type="datetime-local" th:field="*{endDate}"
+											class="form-control rounded-3"> <label>End
+											Date</label>
+										<div class="text-danger small" th:errors="*{endDate}"></div>
+									</div>
+								</div>
+							</div>
+
+							<!-- USAGE LIMIT -->
+							<div class="form-floating mt-3">
+								<input type="number" th:field="*{usageLimit}"
+									class="form-control rounded-3"> <label>Usage
+									Limit</label>
+								<div class="text-danger small" th:errors="*{usageLimit}"></div>
+							</div>
+
+							<!-- STATUS -->
+							<div class="form-floating mt-3">
+								<select th:field="*{status}" class="form-select rounded-3">
+									<option value="1">Active</option>
+									<option value="0">Inactive</option>
+								</select> <label>Status</label>
+								<div class="text-danger small" th:errors="*{status}"></div>
+							</div>
+
+							<button type="submit"
+								class="btn btn-success px-4 mt-4 rounded-pill shadow-sm fw-semibold">
+								<i class="fa fa-save me-2"></i>Save Changes
+							</button>
+						</form>
+
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+(function () {
+  const form = document.getElementById('editCouponForm');
+  if (!form) return;
+
+  const mode = (form.getAttribute('data-mode') || '').toUpperCase(); // PLATFORM | FREESHIP
+
+  const discountTypeSelect = document.getElementById('editDiscountType'); // PLATFORM only
+  const discountValueInput = document.getElementById('editDiscountValue');
+  const discountValueLabel = document.getElementById('editDiscountValueLabel');
+
+  const maxWrap = document.getElementById('editMaxDiscountWrap');
+  const maxInput = document.getElementById('editMaxDiscount');
+
+  function show(el) { if (el) el.style.display = ''; }
+  function hide(el) { if (el) el.style.display = 'none'; }
+
+  function clampPercentValue() {
+    const v = parseFloat(discountValueInput.value);
+    if (Number.isNaN(v)) return;
+    if (v > 100) discountValueInput.value = '100';
+    if (v < 0) discountValueInput.value = '0';
+  }
+
+  function applyUI() {
+    // FREESHIP: force AMOUNT logic + hide MaxDiscount
+    if (mode === 'FREESHIP') {
+      discountValueLabel.textContent = 'Max Shipping Discount (₫)';
+      discountValueInput.placeholder = 'e.g., 30000';
+      discountValueInput.min = '0';
+      discountValueInput.removeAttribute('max');
+      discountValueInput.step = '1';
+      discountValueInput.inputMode = 'numeric';
+
+      hide(maxWrap);
+      if (maxInput) maxInput.value = '';
+
+      const v = parseFloat(discountValueInput.value);
+      if (!Number.isNaN(v) && v < 0) discountValueInput.value = '0';
+      return;
+    }
+
+    // PLATFORM: depend on discountType
+    const type = (discountTypeSelect?.value || '').toUpperCase();
+
+    if (type === 'PERCENT') {
+      discountValueLabel.textContent = 'Discount Value (%)';
+      discountValueInput.placeholder = '0 - 100';
+      discountValueInput.min = '0';
+      discountValueInput.max = '100';
+      discountValueInput.step = '0.01';
+      discountValueInput.inputMode = 'decimal';
+
+      show(maxWrap);
+      clampPercentValue();
+    } else {
+      discountValueLabel.textContent = 'Discount Value (₫)';
+      discountValueInput.placeholder = 'e.g., 50000';
+      discountValueInput.min = '0';
+      discountValueInput.removeAttribute('max');
+      discountValueInput.step = '1';
+      discountValueInput.inputMode = 'numeric';
+
+      hide(maxWrap);
+      if (maxInput) maxInput.value = '';
+
+      const v = parseFloat(discountValueInput.value);
+      if (!Number.isNaN(v) && v < 0) discountValueInput.value = '0';
+    }
+  }
+
+  if (discountTypeSelect) discountTypeSelect.addEventListener('change', applyUI);
+
+  if (discountValueInput) {
+    discountValueInput.addEventListener('input', function () {
+      if (mode !== 'FREESHIP' && discountTypeSelect && discountTypeSelect.value.toUpperCase() === 'PERCENT') {
+        clampPercentValue();
+      } else {
+        const v = parseFloat(discountValueInput.value);
+        if (!Number.isNaN(v) && v < 0) discountValueInput.value = '0';
+      }
+    });
+  }
+
+  applyUI();
+})();
+		</script>
+	</div>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{seller/seller_slidebar/_slidebarSeller}">
+<head>
+<title layout:fragment="title">Seller Center</title>
+</head>
+<body>
+	<div layout:fragment="sellercontent">
+		<div class="seller-tabs">
+			<a href="#" class="active">All</a> <a href="#">Pending
+				Confirmation</a> <a href="#">To Pickup</a> <a href="#">Shipping</a> <a
+				href="#">Delivered</a> <a href="#">Cancelled</a> <a href="#">Return/Refund</a>
+			<a href="#">Failed Delivery</a>
+		</div>
+
+		<div class="seller-filters">
+			<label>Order ID</label> <input type="text"
+				placeholder="Enter Order ID">
+			<button>Search</button>
+			<button style="background-color: #ccc; color: #000;">Reset</button>
+		</div>
+
+		<p style="margin-top: 20px;">0 Orders</p>
+
+		<table class="seller-order-table">
+			<thead>
+				<tr>
+					<th>Product</th>
+					<th>Total</th>
+					<th>Status</th>
+					<th>Countdown</th>
+					<th>Shipping Method</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td colspan="6" style="text-align: center; color: gray;">No
+						orders found.</td>
+				</tr>
+			</tbody>
+		</table>
+
+		<button class="seller-bulk-button">Bulk Ship</button>
+
+	</div>
+</body>
+</html>

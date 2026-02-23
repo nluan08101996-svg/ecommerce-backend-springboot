@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Create Notification Template</title>
+<link rel="stylesheet" th:href="@{/admin/style/style.css}" />
+
+<style>
+:root {
+	--lz-primary: #1a9cb7;
+	--lz-deep: #6b4bff;
+	--lz-bg: #f7f9fb;
+	--lz-card: #ffffff;
+	--lz-text: #0f172a;
+	--lz-muted: #64748b;
+	--lz-border: #e2e8f0;
+	--lz-ring: rgba(26, 156, 183, .18);
+}
+
+body {
+	background: var(--lz-bg);
+	color: var(--lz-text);
+}
+
+/* Header like Create Product - compact + clean */
+.content-wrapper h3 {
+	font-weight: 800;
+	letter-spacing: .2px;
+}
+
+.text-muted {
+	color: var(--lz-muted) !important;
+}
+
+/* Upgraded card-like */
+.card-like {
+	background: var(--lz-card);
+	border: 1px solid rgba(226, 232, 240, .9);
+	border-radius: 18px;
+	padding: 18px;
+	box-shadow: 0 10px 30px rgba(15, 23, 42, .07);
+}
+
+/* Section title inside card */
+.section-title {
+	font-weight: 800;
+	font-size: 14px;
+	text-transform: uppercase;
+	letter-spacing: .6px;
+	color: #334155;
+	margin: 6px 0 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px dashed rgba(148, 163, 184, .5);
+}
+
+/* Better floating form */
+.form-floating>.form-control, .form-floating>.form-select {
+	border-radius: 14px;
+	border: 1px solid var(--lz-border);
+	background: #fff;
+	box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+	transition: border-color .18s ease, box-shadow .18s ease, transform .12s
+		ease;
+}
+
+.form-floating>.form-control:hover, .form-floating>.form-select:hover {
+	border-color: rgba(26, 156, 183, .45);
+}
+
+.form-floating>.form-control:focus, .form-floating>.form-select:focus {
+	border-color: var(--lz-primary);
+	box-shadow: 0 0 0 .22rem var(--lz-ring);
+}
+
+/* Compact + clear floating labels */
+.form-floating>label {
+	color: #64748b;
+	font-weight: 600;
+}
+
+/* Better textarea */
+textarea.form-control {
+	min-height: 140px;
+	resize: vertical;
+	line-height: 1.45;
+}
+
+/* Help text */
+.help {
+	color: var(--lz-muted);
+	font-size: .9rem;
+}
+
+/* Better alerts */
+.alert {
+	border-radius: 14px;
+	border: 1px solid rgba(226, 232, 240, .9);
+	box-shadow: 0 8px 18px rgba(15, 23, 42, .05);
+	padding: 12px 14px;
+}
+
+/* Buttons similar to product vibe */
+.btn {
+	border-radius: 12px;
+	font-weight: 700;
+	transition: transform .08s ease, box-shadow .18s ease, background-color
+		.18s ease;
+}
+
+.btn:active {
+	transform: translateY(1px);
+}
+
+.btn.btn-primary {
+	border: 0;
+	background: linear-gradient(135deg, var(--lz-primary), var(--lz-deep));
+	box-shadow: 0 10px 20px rgba(26, 156, 183, .22);
+}
+
+.btn.btn-primary:hover {
+	filter: brightness(1.03);
+	box-shadow: 0 12px 24px rgba(107, 75, 255, .22);
+}
+
+.btn.btn-light.border {
+	background: #fff;
+	border: 1px solid var(--lz-border) !important;
+	color: #0f172a;
+}
+
+.btn.btn-light.border:hover {
+	border-color: rgba(26, 156, 183, .35) !important;
+	box-shadow: 0 10px 18px rgba(15, 23, 42, .06);
+}
+
+/* Better error message */
+.text-danger.small {
+	margin-top: 6px;
+	font-weight: 600;
+}
+
+/* Compact checkbox row */
+.form-check {
+	padding: 10px 12px;
+	border: 1px solid rgba(226, 232, 240, .9);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 2px 10px rgba(15, 23, 42, .04);
+}
+
+.form-check-input {
+	transform: translateY(1px);
+}
+
+.form-check-label {
+	font-weight: 700;
+	color: #0f172a;
+}
+
+/* Better spacing */
+.row.g-3 {
+	--bs-gutter-y: 1rem;
+}
+</style>
+
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Header like Create Product -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0">Create Notification Template</h3>
+						<small class="text-muted">Settings / Notification
+							Templates / Create</small>
+					</div>
+					<div class="d-flex gap-2">
+						<a class="btn btn-light border"
+							th:href="@{/admin/notification-templates}"> ← Back to list </a>
+					</div>
+				</div>
+
+				<!-- ALERT message -->
+				<div th:if="${message != null}" class="alert"
+					th:classappend="${ok} ? ' alert-success' : ' alert-danger'"
+					th:text="${message}">Message here</div>
+
+				<!-- FORM like Create Product -->
+				<form class="card-like"
+					th:action="@{/admin/notification-templates/create}" method="post"
+					th:object="${form}" novalidate>
+
+					<!-- CSRF like create product -->
+					<input type="hidden" th:if="${_csrf != null}"
+						th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+					<div class="section-title">Basic Information</div>
+
+					<div class="row g-3">
+
+						<!-- Code -->
+						<div class="col-12 col-md-4">
+							<div class="form-floating">
+								<input type="text" class="form-control" th:field="*{code}"
+									id="code" placeholder="ORDER_CONFIRMED"> <label
+									for="code">Code *</label>
+							</div>
+							<div class="text-danger small"
+								th:if="${#fields.hasErrors('code')}" th:errors="*{code}">
+								Code error</div>
+							<div class="help mt-1">Example: ORDER_CONFIRMED,
+								PROMO_NEWUSER</div>
+						</div>
+
+						<!-- Title -->
+						<div class="col-12 col-md-8">
+							<div class="form-floating">
+								<input type="text" class="form-control" th:field="*{title}"
+									id="title" placeholder="Notification title"> <label
+									for="title">Title</label>
+							</div>
+						</div>
+
+						<!-- Type -->
+						<div class="col-12 col-md-4">
+							<div class="form-floating">
+								<select class="form-select" th:field="*{type}" id="type">
+									<option value="">-- Select --</option>
+									<option value="0">GENERAL</option>
+									<option value="1">PROMO</option>
+									<option value="2">ORDER</option>
+									<option value="3">SYSTEM</option>
+								</select> <label for="type">Type</label>
+							</div>
+						</div>
+
+						<!-- Redirect URL -->
+						<div class="col-12 col-md-8">
+							<div class="form-floating">
+								<input type="text" class="form-control"
+									th:field="*{redirectUrl}" id="redirectUrl"
+									placeholder="/client/orders/123"> <label
+									for="redirectUrl">Redirect URL</label>
+							</div>
+							<div class="help mt-1">Example: /client/orders/123 or
+								/client/product/45</div>
+						</div>
+
+						<!-- Content -->
+						<div class="col-12">
+							<div class="form-floating">
+								<textarea class="form-control" th:field="*{content}"
+									id="content"
+									placeholder="Order #{{orderCode}} has been confirmed."></textarea>
+								<label for="content">Content *</label>
+							</div>
+
+							<div class="help mt-2">
+								You can use placeholders: <b>{{orderCode}}</b>, <b>{{username}}</b>,
+								<b>{{shopName}}</b>...
+							</div>
+
+							<div class="text-danger small"
+								th:if="${#fields.hasErrors('content')}" th:errors="*{content}">
+								Content error</div>
+						</div>
+
+						<!-- Active -->
+						<div class="col-12 col-md-4">
+							<div class="form-check mt-2">
+								<input class="form-check-input" type="checkbox"
+									th:field="*{active}" id="active" /> <label
+									class="form-check-label" for="active">Active</label>
+							</div>
+						</div>
+
+					</div>
+
+					<!-- Actions like Create Product -->
+					<div class="d-flex gap-2 justify-content-end mt-3">
+						<a class="btn btn-light border"
+							th:href="@{/admin/notification-templates}">Back</a>
+						<button class="btn btn-primary" type="submit">Save</button>
+					</div>
+
+				</form>
+
+			</div>
+		</div>
+	</div>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Login | Shopping</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Favicon -->
+<link rel="shortcut icon" th:href="@{/client/assets/images/favicon.ico}"
+	type="image/x-icon" />
+
+<!-- CSS giống layout client -->
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/vendor/bootstrap.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/vendor/ionicons.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/animate.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/swiper-bundle.min.css}" />
+<link rel="stylesheet"
+	th:href="@{/client/assets/css/plugins/jquery-ui.min.css}" />
+<link rel="stylesheet" th:href="@{/client/assets/css/style.css}" />
+
+<style>
+/* ===== Shopee-like Login Page ===== */
+body {
+	margin: 0;
+	font-family: inherit;
+	background: #f53d2d; /* nền cam như Shopee */
+}
+
+.shopee-auth-wrapper {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Header nhỏ trên cùng: logo + text hỗ trợ */
+.shopee-auth-header {
+	height: 84px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.shopee-auth-header-inner {
+	width: 100%;
+	max-width: 1200px;
+	padding: 0 16px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: #fff;
+}
+
+.shopee-auth-header-logo {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.shopee-auth-header-logo img {
+	height: 40px;
+}
+
+.shopee-auth-header-logo span {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.shopee-auth-header-help {
+	font-size: 14px;
+}
+
+.shopee-auth-header-help a {
+	color: #fff;
+	text-decoration: none;
+}
+
+.shopee-auth-header-help a:hover {
+	text-decoration: underline;
+}
+
+/* Main content: card login ở giữa trên nền cam */
+.shopee-auth-main {
+	flex: 1;
+}
+
+.shopee-auth-main-inner {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 32px 16px 48px;
+	display: flex;
+	justify-content: center;
+}
+
+.shopee-auth-card {
+	width: 100%;
+	max-width: 1040px;
+	background: transparent;
+	display: flex;
+	justify-content: flex-end;
+}
+
+.shopee-auth-card-inner {
+	background: #fff;
+	border-radius: 4px;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, .14);
+	width: 400px;
+	padding: 24px 30px 30px;
+}
+
+/* Tabs Login / Register */
+.auth-tabs {
+	display: flex;
+	border-bottom: 1px solid #f0f0f0;
+	margin-bottom: 16px;
+}
+
+.auth-tab {
+	flex: 1;
+	text-align: center;
+	padding-bottom: 8px;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+	color: #888;
+	text-decoration: none;
+	position: relative;
+}
+
+.auth-tab.active {
+	color: #ee4d2d;
+}
+
+.auth-tab.active::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	background: #ee4d2d;
+}
+
+.shopee-auth-title {
+	font-size: 20px;
+	font-weight: 500;
+	margin-bottom: 16px;
+}
+
+.auth-error {
+	font-size: 13px;
+	color: #ee4d2d;
+	margin-bottom: 6px;
+}
+
+.auth-success {
+	font-size: 13px;
+	color: #16a34a;
+	margin-bottom: 6px;
+}
+
+.auth-input {
+	width: 100%;
+	border-radius: 2px;
+	border: 1px solid rgba(0, 0, 0, .14);
+	padding: 10px 12px;
+	font-size: 14px;
+	margin-bottom: 12px;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+.auth-input:focus {
+	border-color: #ee4d2d;
+	box-shadow: 0 0 0 1px rgba(238, 77, 45, .2);
+}
+
+.auth-btn-main {
+	width: 100%;
+	border: none;
+	border-radius: 2px;
+	background: #ee4d2d;
+	color: #fff;
+	font-weight: 500;
+	font-size: 15px;
+	padding: 10px 0;
+	margin-top: 8px;
+	transition: background 0.2s;
+}
+
+.auth-btn-main:hover {
+	background: #d63d1c;
+}
+
+.auth-footer-links {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	font-size: 13px;
+	margin-top: 6px;
+}
+
+.auth-footer-links a {
+	color: #0055aa;
+	text-decoration: none;
+}
+
+.auth-footer-links a:hover {
+	text-decoration: underline;
+}
+
+.auth-hr-or {
+	display: flex;
+	align-items: center;
+	margin: 16px 0;
+	color: #b7b7b7;
+	font-size: 12px;
+}
+
+.auth-hr-or::before, .auth-hr-or::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: #eee;
+}
+
+.auth-hr-or span {
+	margin: 0 10px;
+	white-space: nowrap;
+}
+
+.auth-social-btn {
+	width: 100%;
+	border-radius: 2px;
+	border: 1px solid #ddd;
+	background: #fff;
+	padding: 8px 10px;
+	font-size: 14px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	cursor: pointer;
+}
+
+.auth-social-btn img {
+	width: 18px;
+	height: 18px;
+	object-fit: contain;
+}
+
+.auth-register-note {
+	margin-top: 16px;
+	font-size: 13px;
+	text-align: center;
+}
+
+.auth-register-note a {
+	color: #ee4d2d;
+	font-weight: 500;
+	text-decoration: none;
+	margin-left: 4px;
+}
+
+.auth-register-note a:hover {
+	text-decoration: underline;
+}
+
+@media ( max-width : 991.98px) {
+	.shopee-auth-main-inner {
+		padding-top: 16px;
+		padding-bottom: 24px;
+	}
+	.shopee-auth-card {
+		justify-content: center;
+	}
+	.shopee-auth-card-inner {
+		width: 100%;
+	}
+}
+</style>
+</head>
+<body>
+
+	<div class="shopee-auth-wrapper">
+		<!-- HEADER GIỐNG SHOPEE (NHỎ, KHÔNG CÓ SEARCH) -->
+		<div class="shopee-auth-header">
+			<div class="shopee-auth-header-inner">
+				<div class="shopee-auth-header-logo">
+					<a th:href="@{/home}"> <img
+						th:src="@{/client/assets/images/logo/logo-white.svg}" alt="Logo">
+					</a> <span>Shopping</span>
+				</div>
+				<div class="shopee-auth-header-help">
+					<span>Need help? </span> <a href="mailto:support@demothemes.com">support@demothemes.com</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- MAIN CARD -->
+		<div class="shopee-auth-main">
+			<div class="shopee-auth-main-inner">
+				<div class="shopee-auth-card">
+					<div class="shopee-auth-card-inner">
+
+						<!-- Tabs Login / Register -->
+						<div class="auth-tabs">
+							<a th:href="@{/login}" class="auth-tab"
+								th:classappend="${activeTab} == null or ${activeTab} == 'login' ? ' active' : ''">
+								Login </a> <a th:href="@{/register}" class="auth-tab"
+								th:classappend="${activeTab} == 'register' ? ' active' : ''">
+								Register </a>
+						</div>
+
+						<!-- ========== LOGIN FORM ========== -->
+						<div th:if="${activeTab} == null or ${activeTab} == 'login'">
+							<div class="shopee-auth-title">Login</div>
+
+							<!-- Thông báo đăng ký thành công -->
+							<div class="auth-success" th:if="${registerSuccess}"
+								th:text="${registerSuccess}"></div>
+
+							<!-- Lỗi đăng nhập -->
+							<div class="auth-error" th:if="${error}" th:text="${error}">
+							</div>
+
+							<form id="loginForm" th:action="@{/do-login}" method="post">
+								<input type="hidden" th:if="${_csrf != null}"
+									th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /> <input
+									class="auth-input" type="text" name="user-email" id="email"
+									placeholder="Email" required> <input class="auth-input"
+									type="password" name="user-password" id="password"
+									placeholder="Password" required>
+
+								<!-- Device info nếu bạn vẫn muốn tracking -->
+								<input type="hidden" name="deviceId" value="WEB123"> <input
+									type="hidden" name="deviceType" value="WEB">
+
+								<div class="auth-footer-links">
+									<label class="m-0 d-flex align-items-center"> <input
+										id="remember" type="checkbox" name="remember" class="me-1">
+										<span>Remember me</span>
+									</label> <a th:href="@{/forgot-password}">Forgot password?</a>
+								</div>
+
+								<button type="submit" class="auth-btn-main">Login</button>
+
+								<div class="auth-hr-or">
+									<span>OR</span>
+								</div>
+
+								<!-- Social buttons UI (sau hook OAuth) -->
+								<button type="button" class="auth-social-btn">
+									<img th:src="@{/client/assets/images/icons/google.svg}"
+										alt="Google" onerror="this.style.display='none';"> <span>Continue
+										with Google</span>
+								</button>
+
+								<button type="button" class="auth-social-btn">
+									<img th:src="@{/client/assets/images/icons/facebook.svg}"
+										alt="Facebook" onerror="this.style.display='none';"> <span>Continue
+										with Facebook</span>
+								</button>
+
+								<div class="auth-register-note">
+									New to our platform? <a th:href="@{/register}">Register now</a>
+								</div>
+							</form>
+						</div>
+
+						<!-- ========== REGISTER FORM ========== -->
+						<div th:if="${activeTab} == 'register'">
+							<div class="shopee-auth-title">Register</div>
+
+							<!-- Lỗi đăng ký -->
+							<div class="auth-error" th:if="${registerError}"
+								th:text="${registerError}"></div>
+
+							<form th:action="@{/register}" method="post"
+								th:object="${registerRequest}">
+								<input type="hidden" th:if="${_csrf != null}"
+									th:name="${_csrf.parameterName}" th:value="${_csrf.token}" /> <input
+									class="auth-input" type="text" th:field="*{fullName}"
+									placeholder="Full name" required /> <input class="auth-input"
+									type="email" th:field="*{email}" placeholder="Email" required />
+
+								<input class="auth-input" type="password" th:field="*{password}"
+									placeholder="Password" required /> <input class="auth-input"
+									type="password" th:field="*{confirmPassword}"
+									placeholder="Confirm password" required /> <input
+									class="auth-input" type="text" th:field="*{phoneNumber}"
+									placeholder="Phone number" />
+
+								<button type="submit" class="auth-btn-main">Register</button>
+
+								<div class="auth-register-note">
+									Already have an account? <a th:href="@{/login}">Login</a>
+								</div>
+							</form>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== FOOTER GIỮ NGUYÊN TỪ layoutClient ===== -->
+
+		<!-- News-letter -->
+		<section class="news-letter-sectoin bg-dark">
+			<div class="container">
+				<div class="row g-0">
+					<div class="col-12">
+						<div class="border-bottom">
+							<div class="row align-items-center mb-n4">
+								<div class="col-lg-10 col-xl-9 mb-4">
+									<div class="news-letter-wrap">
+										<div class="news-letter-title">
+											<h3 class="title">Subscribe to Our Newsletter</h3>
+											<p>Sign up for our e-mail to get latest news.</p>
+										</div>
+
+										<form id="mc-form" class="news-letter-form" action="#">
+											<input id="mc-email" class="form-control" name="email"
+												type="email" placeholder="Your email address">
+											<button class="sign-up-btn" type="submit">Sign up</button>
+										</form>
+									</div>
+								</div>
+								<div class="col-lg-2 col-xl-3 mb-4">
+									<h3 class="social-title">Follow us on</h3>
+									<div class="social-links social-links-dark">
+										<a class="social-link facebook" href="#"><i
+											class="ion-social-facebook"></i></a> <a
+											class="social-link twitter" href="#"><i
+											class="ion-social-twitter"></i></a> <a
+											class="social-link youtube" href="#"><i
+											class="ion-social-youtube"></i></a> <a
+											class="social-link instagram" href="#"><i
+											class="ion-social-instagram"></i></a> <a
+											class="social-link instagram" href="#"><i
+											class="ion-social-rss"></i></a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Footer -->
+		<footer class="footer bg-dark">
+			<div class="container">
+				<div class="row mb-n4">
+					<div class="col-lg-3 col-sm-6 mb-4">
+						<div class="footer-widget">
+							<a class="footer-brand" th:href="@{/home}"> <img
+								th:src="@{/client/assets/images/logo/logo-white.svg}"
+								alt="images_not_found">
+							</a> <span class="need-help">Need Help?</span>
+							<p>
+								<a href="mailto:support@demothemes.com">Support@demothemes.com</a><br>
+								<a href="tel:0123456789">0123456789</a>
+							</p>
+						</div>
+					</div>
+					<div class="col-lg-3 col-sm-6 mb-4">
+						<div class="footer-widget">
+							<h4 class="title">Information</h4>
+							<ul class="footer-menu">
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="wishlist.html">Wishlist</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="contact-us.html">Contact us</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="about-us.html">About Us</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="privacy-policy.html">Privacy Policy</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="frequently.html">Frequently Questions</a></li>
+							</ul>
+						</div>
+
+					</div>
+					<div class="col-lg-3 col-sm-6 mb-4">
+						<div class="footer-widget">
+							<h4 class="title">Categories</h4>
+							<ul class="footer-menu">
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="#">Limes</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="#">Mangoes</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="#">Chickpea</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="#">Avocados</a></li>
+								<li class="footer-menu-items"><a class="footer-menu-link"
+									href="#">Cauliflower</a></li>
+							</ul>
+						</div>
+
+					</div>
+					<div class="col-lg-3 col-sm-6 mb-4">
+						<div class="footer-widget">
+							<h4 class="title">About Us</h4>
+							<p>We are a team of designers and developers that create high
+								quality Magento, Prestashop, Opencart.</p>
+							<p class="mb-0">Address: 4710-4890 Breckinridge St,
+								Fayettevill</p>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<div class="copy-right bg-dark">
+				<div class="container">
+					<div class="row g-0">
+						<div class="col-12">
+							<div class="border-top">
+								<div class="row mb-n4">
+									<div class="col-12 col-md-6 mb-4 order-last order-md-first">
+										<p class="text-center text-md-start">
+											&copy; <span id="currentYear"></span> Made With <i
+												class="ion-heart"></i> By <a href="https://hasthemes.com">HasThemes</a>
+											All Rights Reserved
+										</p>
+									</div>
+									<div class="col-12 col-md-6 mb-4">
+										<div class="payment text-center text-md-end">
+											<a href="#"> <img
+												th:src="@{/client/assets/images/logo/payment.png}"
+												alt="images_not_found">
+											</a>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+		</footer>
+	</div>
+
+	<!-- JS -->
+	<script th:src="@{/client/assets/js/vendor/jquery-3.6.0.min.js}"></script>
+	<script
+		th:src="@{/client/assets/js/vendor/jquery-migrate-3.3.2.min.js}"></script>
+	<script th:src="@{/client/assets/js/vendor/bootstrap.bundle.min.js}"></script>
+	<script th:src="@{/client/assets/js/vendor/modernizr-3.11.2.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/ajax-contact.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/jquery.waypoints.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/ajax-mailchimp.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/swiper-bundle.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/jquery-ui.min.js}"></script>
+	<script th:src="@{/client/assets/js/plugins/scroll-up.js}"></script>
+	<script th:src="@{/client/assets/js/main.js}"></script>
+
+	<script>
+		// update year footer
+		document.addEventListener("DOMContentLoaded", function() {
+			const y = new Date().getFullYear();
+			const el = document.getElementById("currentYear");
+			if (el)
+				el.textContent = y;
+		});
+	</script>
+
+</body>
+</html>

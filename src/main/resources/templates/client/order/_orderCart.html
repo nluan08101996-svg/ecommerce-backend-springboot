@@ -1,0 +1,288 @@
+<!-- Order List Fragment -->
+    <div th:fragment="orderListFragment(orders)">
+        <!-- Check if orders exist -->
+        <div th:if="${orders != null and !orders.isEmpty()}"  data-has-more="[[${hasMore}]]">
+            <div th:each="order : ${orders}" th:if="${order.status != 7}">
+                <div class="order-card mb-3 border border-5 p-3">
+                    <!-- Order Header -->
+                    <div class="order-card-header">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="order-id">
+                                    <i class="bi bi-receipt me-2"></i>
+                                    Order #<span th:text="${order.orderId}"></span>
+                                </span>
+                                <div class="order-date mt-1">
+                                    <i class="bi bi-calendar3 me-1"></i>
+                                    <span th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                            </div>
+                            <span class="order-status-badge"
+                                  th:classappend="${order.status == 0 ? 'status-unpaid' : 
+                                                   order.status == 1 ? 'status-pending' : 
+                                                   order.status == 2 ? 'status-preparing' : 
+                                                   order.status == 3 ? 'status-shipping' : 
+                                                   order.status == 4 ? 'status-cancelled' : 
+                                                   order.status == 5 ? 'status-completed' : 'status-default'}">
+                                <i class="bi"
+                                   th:classappend="${order.status == 0 ? 'bi-credit-card' : 
+                                                    order.status == 1 ? 'bi-clock-history' : 
+                                                    order.status == 2 ? 'bi-box-seam' : 
+                                                    order.status == 3 ? 'bi-truck' : 
+                                                    order.status == 4 ? 'bi-x-circle' : 
+                                                    order.status == 5 ? 'bi-check-circle' : 'bi-question-circle'}"></i>
+                                <span th:text="${order.statusText}"></span>
+                            </span>
+                        </div>
+                        
+                        <!-- Shop Info and Actions Row -->
+                        <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-shop me-2"></i>
+                                <span th:text="${order.shopName}" class="fw-semibold">Shop Name</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-danger btn-sm btn-chat-now" 
+                                        th:attr="data-seller-id=${order.shopId}" th:onclick="bindChatButtons()">
+                                    <i class="bi bi-chat-dots me-1"></i>Chat
+                                </button>
+                                <a class="btn btn-outline-secondary btn-sm btn-view-shop" 
+                                   th:href="@{'/shop/' + ${order.shopId}}"
+                                   th:attr="data-shop-id=${order.shopId}">
+                                    <i class="bi bi-shop me-1"></i>View Shop
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Body -->
+                    <div class="order-card-body">
+                        <div class="row">
+                            <!-- Left: Order Items -->
+                            <div class="col-lg-7">
+                                <h6 class="mb-3 text-muted">
+                                    <i class="bi bi-bag-check me-2"></i>Ordered product
+                                </h6>
+                                
+                                <!-- Order Items -->
+                                <div th:if="${order.items != null and !order.items.isEmpty()}">
+                                    <div th:each="item, iterStat : ${order.items}" 
+                                         class="order-product-item"
+                                         th:classappend="${iterStat.index < 2 ? '' : 'collapsed-item'}">
+                                        <div class="product-image-wrapper">
+                                           <img th:src="${item.productVariantImage != null ? '/uploads/' + item.productVariantImage : '/uploads/noimage.png'}"
+     th:alt="${item.productVariantName}" />
+                                        </div>
+                                        <div class="product-details flex-grow-1">
+                                            <div class="product-name" th:text="${item.productVariantName}">
+                                                Product Name
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                                <div>
+                                                    <span class="product-price" 
+                                                          th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                                                        100,000₫
+                                                    </span>
+                                                    <span class="product-quantity ms-2">
+                                                        x<span th:text="${item.quantity}">1</span>
+                                                    </span>
+                                                </div>
+                                                <div class="product-total text-primary fw-bold">
+                                                    <span th:text="${#numbers.formatDecimal(item.subtotal, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                                                        100,000₫
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Show More Button -->
+                                    <div th:if="${#lists.size(order.items) > 2}" class="text-center mt-2">
+                                        <button class="btn btn-sm btn-outline-secondary btn-show-more" 
+                                                type="button"
+                                                th:attr="data-order-id=${order.orderId}">
+                                            <i class="bi bi-chevron-down me-1"></i>
+                                            See more <span th:text="${#lists.size(order.items) - 2}">0</span> product
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- No Items -->
+                                <div th:if="${order.items == null or order.items.isEmpty()}" 
+                                     class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    There are no products in the order
+                                </div>
+                            </div>
+
+                            <!-- Right: Order Summary -->
+                            <div class="col-lg-5">
+                                <div class="order-summary">
+                                    <h6 class="mb-3 text-muted">
+                                        <i class="bi bi-calculator me-2"></i>Payment details
+                                    </h6>
+                                    
+                                    <!-- Shipping Info -->
+                                    <div class="summary-row">
+                                        <span>
+                                            <i class="bi bi-truck me-2"></i>Shipping fee
+                                        </span>
+                                        <span th:if="${order.shippingFee > 0}"
+                                              th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                                            30,000₫
+                                        </span>
+                                        <span th:if="${order.shippingFee == 0}" class="text-success fw-bold">
+                                            Free
+                                        </span>
+                                    </div>
+
+                                    <!-- Discount Info -->
+                                    <div th:if="${order.discounts != null and !order.discounts.isEmpty()}" 
+                                         class="voucher-section">
+                                        <div class="summary-row">
+                                            <span>
+                                                <i class="bi bi-ticket-perforated me-2"></i>Applicable voucher
+                                            </span>
+                                        </div>
+                                        <div class="voucher-list">
+                                            <div th:each="discount : ${order.discounts}" class="voucher-item">
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <i class="bi bi-tag-fill text-warning me-1"></i>
+                                                       <small th:text="${discount.couponType}">Voucher type</small>
+                                                        <div class="text-muted" style="font-size: 0.75rem;">
+                                                            Code : <span th:text="${discount.couponCode}">CODE123</span>
+                                                        </div>
+                                                    </div>
+                                                    <span class="text-success fw-bold">
+                                                        -<span th:text="${#numbers.formatDecimal(discount.discountValue, 0, 'POINT', 0, 'COMMA')}">10,000</span>₫
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-3">
+
+                                    <!-- Total Amount -->
+                                    <div class="order-total-section">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="order-total-label">
+                                               <i class="bi bi-cash-stack me-2"></i>Total Payment
+                                            </span>
+                                            <span class="order-total-amount" 
+                                                  th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA')} + '₫'">
+                                                500,000₫
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Footer - Action Buttons -->
+                    <div class="order-card-footer">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <!-- Left: Additional Info -->
+                            <div class="order-info-extra">
+                                <small class="text-muted">
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    <span th:text="${#lists.size(order.items)}">3</span> product
+                                </small>
+                            </div>
+                            
+                            <!-- Right: Status-specific Action Buttons -->
+                            <div class="order-actions">
+                                <!-- Status 0: UNPAID -->
+                                <div th:if="${order.status == 0}">
+                                    <button class="btn btn-danger btn-sm btn-pay" th:attr="data-order-id=${order.orderId}">
+									<i class="bi bi-credit-card me-1"></i>Pay Now
+									</button>
+									<button class="btn btn-outline-danger btn-sm btn-cancel" th:attr="data-order-id=${order.orderId}">
+									<i class="bi bi-x-circle me-1"></i>Cancel Order
+									</button>
+                                </div>
+
+                                <!-- Status 1: PENDING -->
+                                <div th:if="${order.status == 1}"> 
+								<button class="btn btn-outline-danger btn-sm btn-cancel" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-x-circle me-1"></i>Cancel order 
+								</button> 
+								</div> 
+								
+								<!-- Status 2: PREPARING --> 
+								<div th:if="${order.status == 2}"> 
+								<button class="btn btn-outline-danger btn-sm btn-cancel" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-x-circle me-1"></i>Cancel order 
+								</button> 
+								</div> 
+								
+								
+								
+								<!-- Status 4: CANCELLED --> 
+								<div th:if="${order.status == 4}"> 
+								<button class="btn btn-outline-secondary btn-sm btn-reorder" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-arrow-repeat me-1"></i>Buy again 
+								</button> 
+								</div>
+
+                                <!-- Status 5: COMPLETED -->
+                                <div th:if="${order.status == 5}"> 
+								<button class="btn btn-outline-secondary btn-sm btn-reorder" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-arrow-repeat me-1"></i>Buy again 
+								</button> 
+								<button class="btn btn-outline-warning btn-sm btn-refund" 
+								th:if="${order.canRequestRefund}" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-arrow-counterclockwise me-1"></i>Refund 
+								</button> 
+								<button class="btn btn-warning btn-sm btn-review" 
+								th:attr="data-order-id=${order.orderId}, 
+								data-variant-id=${order.items[0].productVariantId}"> 
+								<i class="bi bi-star me-1"></i>Review 
+								</button> 
+								</div>
+                                
+                                <!-- Status 6 : Deliver_failed --> 
+								<div th:if="${order.status == 6}"> 
+								<button class="btn btn-outline-secondary btn-sm btn-reorder" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-arrow-repeat me-1"></i>Buy again 
+								</button> 
+								</div> 
+								
+								<!-- Status 7 : refund_request --> 
+								<div> 
+								<a class="btn btn-outline-info btn-sm btn-track" 
+								th:href="@{'/account/orders/' + ${order.orderId} + '/tracking'}"
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-geo-alt me-1"></i>Order tracking 
+								</a> 
+								</div> 
+								
+								<!-- Status 8 : refunded --> 
+								<div th:if="${order.status == 8}"> 
+								<button class="btn btn-outline-secondary btn-sm btn-reorder" 
+								th:attr="data-order-id=${order.orderId}"> 
+								<i class="bi bi-arrow-repeat me-1"></i>Buy again 
+								</button> 
+								</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Orders Found -->
+        <div th:unless="${orders != null and !orders.isEmpty()}" class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No orders</h5>
+			<p>You don't have any orders in this section</p>
+        </div>
+    </div>

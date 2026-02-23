@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+
+<head>
+<title layout:fragment="title">User management</title>
+<style>
+.filter-box {
+	background: #f8f9fa;
+	border-radius: .5rem;
+	padding: 1rem;
+	border: 1px solid #dee2e6;
+	margin-bottom: 1rem;
+}
+
+.filter-box .form-label {
+	font-weight: 600;
+}
+
+.filter-box .form-control, .filter-box .form-select {
+	border: none;
+	border-bottom: 2px solid #0d6efd;
+	border-radius: 0;
+	background: transparent;
+	padding-left: 0;
+}
+
+.filter-box .form-control:focus, .filter-box .form-select:focus {
+	box-shadow: none;
+	border-color: #0a58ca;
+}
+
+.filter-box button.btn {
+	border: none;
+	border-bottom: 3px solid #0d6efd;
+	background: transparent;
+	padding: .5rem 1rem;
+	font-weight: 600;
+	color: #0d6efd;
+}
+
+.filter-box button.btn:hover {
+	background: #e9ecef;
+}
+
+.modal.fade .modal-dialog {
+	transform: translate(0, 10%) !important;
+}
+
+.modal-dialog {
+	max-width: 800px;
+	margin: 6rem auto;
+}
+
+.modal-content {
+	border-radius: 10px;
+	box-shadow: 0 10px 25px rgba(0, 0, 0, .2);
+}
+
+.pagination .page-link {
+	min-width: 2.5rem;
+	text-align: center;
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="card shadow-sm border-0">
+			<div class="card-body">
+				<h2 class="mb-4">👥 User Management</h2>
+
+				<!-- Tabs -->
+				<ul class="nav nav-tabs mb-3" id="userTabs" role="tablist">
+					<li class="nav-item" role="presentation"><a class="nav-link"
+						th:classappend="${role == 'BUYER'} ? 'active' : ''"
+						th:href="@{/admin/users/buyers}" role="tab">Buyers</a></li>
+					<li class="nav-item" role="presentation"><a class="nav-link"
+						th:classappend="${role != 'SELLER'} ? 'active' : ''"
+						th:href="@{/admin/users/sellers}" role="tab">Sellers</a></li>
+				</ul>
+
+				<!-- BUYERS TAB -->
+				<div th:if="${buyers} != null">
+					<form
+						class="filter-box row g-3 justify-content-end align-items-end"
+						method="POST" th:action="@{/admin/users/search}">
+						<div class="col-md-3">
+							<label class="form-label">Keyword</label> <input type="text"
+								name="keyword" class="form-control"
+								placeholder="Name/Email/Phone" th:value="${buyerKeyword}">
+						</div>
+						<input type="hidden" name="role" value="BUYER">
+						<button class="btn btn-info">🔍 Search</button>
+					</form>
+
+					<!-- Danh sách người mua -->
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover align-middle">
+							<thead class="table-light">
+								<tr>
+									<th style="width: 60px">#</th>
+									<th>👤 Full Name</th>
+									<th>📧 Email</th>
+									<th>📱 Phone</th>
+									<th style="width: 160px">⚙️ Status</th>
+									<th style="width: 260px">🔧 Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(buyers)}">
+									<td colspan="6" class="text-center text-muted py-4">Không
+										có dữ liệu</td>
+								</tr>
+								<tr th:each="u, st : ${buyers}">
+									<td
+										th:text="${st.index + 1 + ((buyerPage?:1) - 1) * (size?:10)}">1</td>
+									<td th:text="${u.fullName}">Name</td>
+									<td th:text="${u.email}">email</td>
+									<td th:text="${u.phoneNumber}">phone</td>
+									<td><span th:switch="${u.status}"> <span
+											th:case="1" class="badge bg-success">Active</span> <span
+											th:case="2" class="badge bg-warning">Inactive</span> <span
+											th:case="3" class="badge bg-secondary">Locked</span> <span
+											th:case="*">Undefined</span>
+									</span></td>
+									<td class="d-flex gap-2">
+
+										<button class="btn btn-info" data-bs-toggle="modal"
+											data-bs-target="#buyerDetailModal"
+											th:attr="data-name=${u.fullName},data-email=${u.email},data-phone=${u.phoneNumber},
+
+data-address=${u.addresses},data-status=${u.status == 1 ? 'Active' : (u.status == 2 ? 'Inactive' : 'Locked')},
+
+data-joined=${#temporals.format(u.createdAt,'dd/MM/yyyy HH:mm')}">👁
+
+											View</button> <!-- Lock and Unlock Features -->
+
+										<form th:action="@{|/admin/users/${u.userId}/toggle|}"
+											method="post" class="d-inline"
+											onsubmit="return confirmLock(event)">
+											<input type="hidden" name="tab" value="buyers" /> <input
+												type="hidden" name="page" th:value="${buyerPage}" />
+											<button class="btn btn-warning"
+												th:text="${u.status == 1 ? '🚫 Lock' : '✅ Unlock'}"></button>
+										</form> <!-- Delete feature -->
+										<!-- <form th:action="@{|/admin/users/${u.userId}/delete|}"
+											method="post" class="d-inline"
+											onsubmit="return confirm('Delete this user?')">
+											<input type="hidden" name="tab" value="buyers" /> <input
+												type="hidden" name="page" th:value="${buyerPage}" />
+											<button class="btn btn-danger">🗑 Delete</button>
+
+										</form> -->
+
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Phân trang -->
+					<nav th:if="${buyerTotal > 0}">
+						<ul class="pagination justify-content-end">
+							<li class="page-item"
+								th:classappend="${buyerPage<=1} ? 'disabled'"><a
+								class="page-link"
+								th:href="@{|/admin/users/buyers?page=${buyerPage-1}&keyword=${buyerKeyword}|}">‹</a>
+							</li>
+							<li class="page-item disabled"><span class="page-link"
+								th:text="'Trang ' + (buyerPage?:1) + ' / ' + (${T(java.lang.Math).ceil(buyerTotal*1.0/(size?:10))})">Page</span>
+							</li>
+							<li class="page-item"
+								th:classappend="${buyerPage >= T(java.lang.Math).ceil(buyerTotal*1.0/(size?:10))} ? 'disabled'">
+								<a class="page-link"
+								th:href="@{|/admin/users/buyers?page=${buyerPage+1}&keyword=${buyerKeyword}|}">›</a>
+							</li>
+						</ul>
+					</nav>
+				</div>
+
+				<!-- SELLERS TAB -->
+				<div th:if="${sellers} != null">
+					<form
+						class="filter-box row g-3 justify-content-end align-items-end"
+						method="POST" th:action="@{/admin/users/search}">
+						<div class="col-md-3">
+							<label class="form-label">Keyword</label> <input type="text"
+								name="keyword" class="form-control"
+								placeholder="Name/Email/Phone Number"
+								th:value="${sellerKeyword}">
+						</div>
+						<input type="hidden" name="role" value="SELLER">
+						<button type="submit" class="btn">🔍 Search</button>
+					</form>
+
+					<!-- Danh sách người bán -->
+					<div class="table-responsive">
+						<table class="table table-bordered table-hover align-middle">
+							<thead class="table-light">
+								<tr>
+									<th style="width: 60px">#</th>
+									<th>👤 Full Name / Shop Name</th>
+									<th>📧 Email</th>
+									<th>📱 Phone</th>
+									<th style="width: 160px">⚙️ Status</th>
+									<th style="width: 260px">🔧 Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:if="${#lists.isEmpty(sellers)}">
+									<td colspan="6" class="text-center text-muted py-4">No
+										data</td>
+								</tr>
+								<tr th:each="u, st : ${sellers}">
+									<td
+										th:text="${st.index + 1 + ((sellerPage?:1) - 1) * (size?:10)}">1</td>
+									<td
+										th:text="${u.fullName} + ' / ' + ${shops[st.index]?.shopName}">User
+										Name / Shop Name</td>
+
+									<td th:text="${u.email}">email</td>
+									<td th:text="${u.phoneNumber}">phone</td>
+									<td><span th:switch="${u.status}"> <span
+											th:case="1" class="badge bg-success">Active</span> <span
+											th:case="2" class="badge bg-warning">Inactive</span> <span
+											th:case="3" class="badge bg-secondary">Locked</span> <span
+											th:case="*">Undefined</span>
+									</span></td>
+									<td class="d-flex gap-2">
+										<button class="btn btn-info" data-bs-toggle="modal"
+											data-bs-target="#sellerDetailModal"
+											th:attr="data-name=${u.fullName},data-email=${u.email},data-phone=${u.phoneNumber},
+data-address=${u.addresses},data-status=${u.status == 1 ? 'Active' : (u.status == 2 ? 'Inactive' : 'Locked')},
+data-joined=${#temporals.format(u.createdAt,'dd/MM/yyyy HH:mm')}">👁
+											View</button> <!-- Lock and unlock feature -->
+										<form th:action="@{|/admin/users/${u.userId}/toggle|}"
+											method="post" class="d-inline">
+											  <input type="hidden" name="lockReason" id="lockReason">
+											<input type="hidden" name="tab" value="sellers" /> <input
+												type="hidden" name="page" th:value="${sellerPage}" />
+											<button class="btn btn-warning"
+												th:text="${u.status == 1 ? '🚫 Lock' : '✅ Unlock'}"></button>
+										</form> <!-- Tính năng xóa --> <!-- <form th:action="@{|/admin/users/${u.userId}/delete|}"
+											method="post" class="d-inline"
+											onsubmit="return confirm('Xóa người bán này?')">
+											<input type="hidden" name="tab" value="sellers" /> <input
+												type="hidden" name="page" th:value="${sellerPage}" />
+											<button class="btn btn-danger">🗑 Delete</button>
+										</form> -->
+									</td>
+									<!-- Show shop name here -->
+
+									<!-- Access shop name from shops list -->
+								</tr>
+							</tbody>
+
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Buyer Detail Modal -->
+		<div class="modal fade" id="buyerDetailModal" tabindex="-1"
+			aria-labelledby="buyerDetailModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="buyerDetailModalLabel">Buyer
+							Details</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Close"></button>
+					</div>
+					<div class="modal-body"></div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Seller Detail Modal -->
+		<div class="modal fade" id="sellerDetailModal" tabindex="-1"
+			aria-labelledby="sellerDetailModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg modal-dialog-centered">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="sellerDetailModalLabel">Seller
+							Details</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"
+							aria-label="Đóng"></button>
+					</div>
+					<div class="modal-body"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+			// JavaScript function to show confirmation dialog for locking an account
+			function confirmLock(event) {
+    event.preventDefault();
+
+    Swal.fire({
+        title: 'Lock account',
+        text: 'Please enter the reason for locking this account:',
+        icon: 'warning',
+        input: 'textarea',
+        inputPlaceholder: 'Enter lock reason...',
+        inputAttributes: {
+            'aria-label': 'Lock reason'
+        },
+        showCancelButton: true,
+        confirmButtonText: 'Lock account',
+        cancelButtonText: 'Cancel',
+        reverseButtons: true,
+        inputValidator: (value) => {
+            if (!value || !value.trim()) {
+                return 'Lock reason is required';
+            }
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+
+            // Gán lý do vào input hidden để gửi lên backend
+            document.getElementById('lockReason').value = result.value;
+
+            // Thông báo thành công
+            Swal.fire({
+                title: 'Locked successfully',
+                text: 'The account has been locked successfully.',
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            }).then(() => {
+                event.target.submit();
+            });
+        }
+    });
+
+    return false;
+}
+		</script>
+	</div>
+</body>
+</html>

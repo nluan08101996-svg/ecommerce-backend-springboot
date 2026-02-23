@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Notification Template Management</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="stylesheet" th:href="@{/admin/style/style.css}" />
+
+<style>
+/* ✅ fallback BS5 class (template uses BS4) */
+.ms-1 {
+	margin-left: .25rem !important;
+}
+
+.ms-2 {
+	margin-left: .5rem !important;
+}
+
+.gap-2 {
+	gap: .5rem;
+}
+
+:root {
+	--lz-primary: #1a9cb7;
+	--lz-deep: #6b4bff;
+	--lz-bg: #f7f9fb;
+	--lz-card: #fff;
+	--lz-text: #1f2937;
+	--lz-muted: #6b7280;
+	--lz-border: #e5e7eb;
+}
+
+/* modal body height + scroll */
+.lz-modal .modal-body {
+	max-height: 75vh;
+	overflow-y: auto;
+	padding: 16px 18px;
+}
+
+/* ✅ HTML render area */
+.tpl-html {
+	white-space: normal;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+	line-height: 1.65;
+	font-size: 14px;
+	color: #0f172a;
+}
+
+.tpl-html * {
+	max-width: 100%;
+}
+
+.tpl-html img {
+	max-width: 100%;
+	height: auto;
+	display: block;
+	margin: 8px 0;
+}
+
+.tpl-html p {
+	margin: 0 0 10px;
+}
+
+.tpl-html ul, .tpl-html ol {
+	padding-left: 18px;
+	margin: 0 0 10px;
+}
+
+.tpl-html a {
+	text-decoration: underline;
+}
+
+body {
+	background: var(--lz-bg);
+}
+
+.lz-hero {
+	background: linear-gradient(135deg, var(--lz-primary), var(--lz-deep));
+	border-radius: 18px;
+	padding: 18px 20px;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 10px 25px rgba(27, 86, 143, .15);
+}
+
+.lz-hero h3 {
+	margin: 0;
+	font-weight: 700;
+	letter-spacing: .2px;
+}
+
+.btn-lz {
+	background: #fff;
+	color: var(--lz-deep);
+	border: 0;
+	border-radius: 999px;
+	padding: .55rem 1rem;
+	text-decoration: none;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.btn-lz:hover {
+	color: #fff;
+	background: #ff5a7d;
+	transition: .2s;
+	text-decoration: none;
+}
+
+.lz-card {
+	background: var(--lz-card);
+	border: 1px solid var(--lz-border);
+	border-radius: 16px;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+	overflow: hidden;
+}
+
+.lz-toolbar {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--lz-border);
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: flex-end;
+	background: linear-gradient(180deg, #fff, #fafbff);
+}
+
+.filter-bar {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+}
+
+.filter-bar .form-control, .filter-bar .form-select {
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	background: #fff;
+	flex: 1 1 150px;
+	min-width: 150px;
+	font-size: 1rem;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.filter-bar .form-control:focus, .filter-bar .form-select:focus {
+	box-shadow: none;
+	border-color: var(--lz-primary);
+}
+
+.filter-bar .btn {
+	min-width: 100px;
+	font-size: 1rem;
+}
+
+.template-table thead th {
+	background: #fbfbff;
+	color: #64748b;
+	border-bottom-color: var(--lz-border);
+	font-weight: 600;
+}
+
+.template-table tbody td {
+	vertical-align: middle;
+}
+
+.badge-active {
+	background: #28a745;
+	color: #fff;
+	padding: 6px 10px;
+	border-radius: 8px;
+	display: inline-block;
+}
+
+.badge-inactive {
+	background: #6c757d;
+	color: #fff;
+	padding: 6px 10px;
+	border-radius: 8px;
+	display: inline-block;
+}
+
+.action-icons a, .action-icons button {
+	margin: 0 6px;
+	text-decoration: none;
+	font-size: 18px;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+
+.action-icons .edit {
+	color: #ffc107;
+}
+
+.action-icons .delete {
+	color: #dc3545;
+}
+
+.action-icons a:hover, .action-icons button:hover {
+	opacity: .85;
+}
+
+/* ✅ clamp 2 lines */
+.clamp-2 {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	max-width: 520px;
+	color: #334155;
+}
+
+.code-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 10px;
+	border-radius: 999px;
+	border: 1px solid #dbeafe;
+	background: #eff6ff;
+	color: #1d4ed8;
+	font-size: 13px;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.type-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 10px;
+	border-radius: 999px;
+	border: 1px solid #e2e8f0;
+	background: #fff;
+	color: #0f172a;
+	font-size: 13px;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.btn-view {
+	font-weight: 600;
+	font-size: 13px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--lz-primary);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.btn-view:hover {
+	opacity: .9;
+}
+
+/* ================= MODAL ================= */
+.modal {
+	padding-right: 0 !important;
+}
+
+.modal-dialog {
+	margin: 1.25rem auto !important;
+	width: 92%;
+	max-width: 760px;
+}
+
+@media ( max-width : 576px) {
+	.modal-dialog {
+		width: 96%;
+		max-width: 96%;
+	}
+}
+
+.lz-modal .modal-content {
+	border-radius: 14px;
+	overflow: hidden;
+}
+
+.lz-modal .modal-header {
+	background: #fff;
+	border-bottom: 1px solid #eef2f7;
+}
+
+.lz-modal pre {
+	white-space: pre-wrap;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+	margin: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+		"Liberation Mono", "Courier New", monospace;
+	font-size: 14px;
+	line-height: 1.65;
+	color: #0f172a;
+}
+
+.modal.fade .modal-dialog {
+	transform: translate(0, -15px);
+}
+
+.modal.show .modal-dialog {
+	transform: translate(0, 0);
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Hero -->
+				<div class="lz-hero mb-3">
+					<div>
+						<h3 class="mb-0">📑 Notification Template Management</h3>
+						<div class="small" style="opacity: .9">Create / filter /
+							edit templates for the notification system.</div>
+
+						<div class="small text-warning mt-1"
+							th:if="${errorMessage != null}">
+							<span th:text="${errorMessage}">Error</span>
+						</div>
+
+						<div class="small mt-2" th:if="${message != null}"
+							th:classappend="${ok} ? 'text-success' : 'text-danger'">
+							<span th:text="${message}">Message</span>
+						</div>
+					</div>
+
+					<div class="actions">
+						<a class="btn btn-lz"
+							th:href="@{/admin/notification-templates/create}"> ➕ Create
+							Template </a>
+					</div>
+				</div>
+
+				<!-- Card -->
+				<div class="lz-card">
+
+					<!-- Toolbar + Filter -->
+					<div class="lz-toolbar">
+						<form id="filterForm" class="filter-bar row g-3 align-items-end"
+							method="get" th:action="@{/admin/notification-templates}">
+							<input type="hidden" name="page" value="1" />
+
+							<div class="col-12 col-md-4">
+								<label class="form-label mb-1">Keyword</label> <input
+									class="form-control" type="search" name="keyword"
+									placeholder="Search by code, title, content"
+									th:value="${keyword}">
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Type</label> <select
+									class="form-select" name="type">
+									<option value="" th:selected="${type == null or type == ''}">
+										All</option>
+									<option value="0" th:selected="${type == '0'}">GENERAL</option>
+									<option value="1" th:selected="${type == '1'}">PROMO</option>
+									<option value="2" th:selected="${type == '2'}">ORDER</option>
+									<option value="3" th:selected="${type == '3'}">SYSTEM</option>
+								</select>
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Status</label> <select
+									class="form-select" name="active">
+									<option value=""
+										th:selected="${active == null or active == ''}">All</option>
+									<option value="1" th:selected="${active == '1'}">
+										Active</option>
+									<option value="0" th:selected="${active == '0'}">
+										Inactive</option>
+								</select>
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Created Month</label> <input
+									class="form-control" type="month" name="month"
+									th:value="${month}">
+							</div>
+
+							<div class="col-6 col-md-2">
+								<label class="form-label mb-1">Rows</label> <select
+									class="form-select" name="size">
+									<option value="10" th:selected="${size == null or size == 10}">10</option>
+									<option value="20" th:selected="${size == 20}">20</option>
+									<option value="50" th:selected="${size == 50}">50</option>
+								</select>
+							</div>
+
+							<div class="col-12 col-md-1 d-grid">
+								<button class="btn btn-primary" type="submit">Filter</button>
+							</div>
+							<div class="col-12 col-md-1 d-grid">
+								<a class="btn btn-outline-primary"
+									th:href="@{/admin/notification-templates}"> Reset </a>
+							</div>
+						</form>
+					</div>
+
+					<!-- Table -->
+					<div class="table-responsive px-2 pb-2">
+						<table class="table template-table align-middle">
+							<thead>
+								<tr>
+									<th style="width: 50px">#</th>
+									<th style="min-width: 180px">Code</th>
+									<th style="min-width: 220px">Title</th>
+									<th style="min-width: 360px">Content</th>
+									<th style="width: 140px">Type</th>
+									<th style="width: 140px">Status</th>
+									<th style="width: 140px" class="text-center">Actions</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								<tr th:if="${templates == null or #lists.isEmpty(templates)}">
+									<td colspan="7" class="text-center text-muted py-4">No
+										templates found.</td>
+								</tr>
+
+								<tr th:each="t, st : ${templates}">
+									<td th:text="${st.count}">1</td>
+
+									<td><span class="code-chip" th:text="${t.code}">
+											ORDER_CONFIRMED </span></td>
+
+									<td th:text="${t.title}">Title</td>
+
+									<td>
+										<div class="clamp-2" th:text="${t.content}"
+											th:attr="title=${t.content}">Sample notification
+											content...</div>
+										<button type="button" class="btn-view mt-1"
+											data-toggle="modal" data-target="#tplContentModal"
+											th:attr="data-content=${t.content}">View full
+											content</button>
+									</td>
+
+									<td><span class="type-pill" th:switch="${t.type}">
+											<span th:case="0">GENERAL</span> <span th:case="1">PROMO</span>
+											<span th:case="2">ORDER</span> <span th:case="3">SYSTEM</span>
+											<span th:case="*">Other</span>
+									</span></td>
+
+									<td><span th:if="${t.active}" class="badge-active">Active</span>
+										<span th:unless="${t.active}" class="badge-inactive">
+											Inactive </span></td>
+
+									<td class="action-icons text-center"><a class="edit"
+										th:href="@{'/admin/notification-templates/' + ${t.templateId} + '/edit'}"
+										title="Edit">✏️</a>
+
+										<form
+											th:action="@{'/admin/notification-templates/' + ${t.templateId} + '/delete'}"
+											method="post" style="display: inline"
+											onsubmit="return confirm('Are you sure you want to delete this template?');">
+											<button type="submit" class="delete" title="Delete">🗑</button>
+										</form></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Pagination -->
+					<div class="pagination-wrapper mt-3 d-flex justify-content-center">
+						<nav th:if="${totalPages != null and totalPages > 1}">
+							<ul class="pagination">
+								<li class="page-item"
+									th:classappend="${currentPage == 1} ? ' disabled'"><a
+									class="page-link"
+									th:href="@{/admin/notification-templates(
+											page=${currentPage - 1},
+											size=${size},
+											keyword=${keyword},
+											type=${type},
+											active=${active},
+											month=${month}
+										)}">«</a>
+								</li>
+
+								<li th:each="pageNum : ${#numbers.sequence(1, totalPages)}"
+									class="page-item"
+									th:classappend="${pageNum == currentPage} ? ' active'"><a
+									class="page-link" th:text="${pageNum}"
+									th:href="@{/admin/notification-templates(
+											page=${pageNum},
+											size=${size},
+											keyword=${keyword},
+											type=${type},
+											active=${active},
+											month=${month}
+										)}">1</a>
+								</li>
+
+								<li class="page-item"
+									th:classappend="${currentPage == totalPages} ? ' disabled'">
+									<a class="page-link"
+									th:href="@{/admin/notification-templates(
+											page=${currentPage + 1},
+											size=${size},
+											keyword=${keyword},
+											type=${type},
+											active=${active},
+											month=${month}
+										)}">»</a>
+								</li>
+							</ul>
+						</nav>
+					</div>
+
+				</div>
+
+				<!-- MODAL -->
+				<div class="modal fade lz-modal" id="tplContentModal" tabindex="-1"
+					role="dialog" aria-hidden="true">
+					<div class="modal-dialog modal-lg" role="document">
+						<div class="modal-content">
+
+							<div class="modal-header">
+								<h5 class="modal-title mb-0">Template Content</h5>
+								<button type="button" class="close" data-dismiss="modal"
+									aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+
+							<div class="modal-body">
+								<div id="tplModalContent" class="tpl-html"></div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<div layout:fragment="scripts">
+		<script>
+			$(function() {
+				var $modal = $('#tplContentModal');
+
+				function decodeHtmlEntities(str) {
+					return $('<textarea/>').html(str || '').text();
+				}
+
+				function looksLikeHtml(s) {
+					return /<\s*[a-z][\s\S]*>/i.test(s || '');
+				}
+
+				$modal.on('show.bs.modal', function(event) {
+					var $btn = $(event.relatedTarget);
+					if (!$btn || $btn.length === 0)
+						return;
+
+					var raw = $btn.attr('data-content') || '';
+					var decoded = decodeHtmlEntities(raw);
+
+					if (!looksLikeHtml(decoded)) {
+						decoded = decoded.replace(/\r\n/g, '\n').replace(/\n/g,
+								'<br>');
+					}
+
+					$('#tplModalContent').html(decoded);
+				});
+
+				$modal.on('hidden.bs.modal', function() {
+					$('#tplModalContent').html('');
+				});
+			});
+		</script>
+	</div>
+</body>
+</html>

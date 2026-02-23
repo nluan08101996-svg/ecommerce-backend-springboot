@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title layout:fragment="title">Search Results</title>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="container py-5">
+			<div class="row">
+
+				<!-- ================= Filter sidebar ================= -->
+				<div class="col-md-3">
+					<form method="get" th:action="@{/search}">
+						<input type="hidden" name="keyword" th:value="${keyword}" />
+
+						<div class="border rounded p-3 mb-4">
+							<h5 class="fw-bold mb-3">Search Filters</h5>
+
+							<!-- Seller -->
+							<div class="mb-3">
+								<h6 class="fw-semibold">Seller</h6>
+								<div th:each="shop : ${shops}">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											name="shopFilter" th:value="${shop.shopId}"
+											th:checked="${selectedShopFilter.contains(shop.shopId)}" /> <label
+											class="form-check-label" th:text="${shop.shopName}">Shop</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- Category -->
+							<div class="mb-3">
+								<h6 class="fw-semibold">Category</h6>
+								<div th:each="cat : ${categories}">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											name="categoryFilter" th:value="${cat.categoryId}"
+											th:checked="${selectedCategoryFilter.contains(cat.categoryId)}" />
+										<label class="form-check-label" th:text="${cat.categoryName}">Category</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- Dynamic attributes -->
+							<div class="mb-3" th:each="entry : ${filterMap}">
+								<h6 class="fw-semibold" th:text="${entry.key}">Option</h6>
+								<div th:each="val : ${entry.value}">
+									<div class="form-check">
+										<input class="form-check-input" type="checkbox"
+											th:name="${'opt_' + entry.key}" th:value="${val}"
+											th:checked="${param['opt_' + entry.key] != null and param['opt_' + entry.key].contains(val)}" />
+										<label class="form-check-label" th:text="${val}">Value</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- Price range -->
+							<div class="mb-3">
+								<h6 class="fw-semibold">Price Range</h6>
+								<div class="d-flex gap-2">
+									<input type="number" class="form-control" placeholder="₫ Min"
+										name="minPrice" th:value="${param.minPrice}" /> <input
+										type="number" class="form-control" placeholder="₫ Max"
+										name="maxPrice" th:value="${param.maxPrice}" />
+								</div>
+							</div>
+
+							<button type="submit" class="btn btn-dark w-100 mt-2">Apply</button>
+						</div>
+					</form>
+				</div>
+
+				<!-- ================= Results ================= -->
+				<div class="col-md-9">
+
+					<!-- Header + sorting -->
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<h5 class="fw-bold">
+							Search results for: "<span th:text="${keyword}"></span>"
+						</h5>
+
+						<!-- Sort form: MUST keep filters -->
+						<form method="get" th:action="@{/search}" class="d-flex">
+							<input type="hidden" name="keyword" th:value="${keyword}" />
+
+							<!-- keep min/max -->
+							<input type="hidden" name="minPrice" th:value="${param.minPrice}" />
+							<input type="hidden" name="maxPrice" th:value="${param.maxPrice}" />
+
+							<!-- keep shopFilter -->
+							<div th:each="sid : ${selectedShopFilter}">
+								<input type="hidden" name="shopFilter" th:value="${sid}" />
+							</div>
+
+							<!-- keep categoryFilter -->
+							<div th:each="cid : ${selectedCategoryFilter}">
+								<input type="hidden" name="categoryFilter" th:value="${cid}" />
+							</div>
+
+							<!-- keep opt_* -->
+							<div th:each="entry : ${filterMap}">
+								<div th:if="${param['opt_' + entry.key] != null}"
+									th:each="v : ${param['opt_' + entry.key]}">
+									<input type="hidden" th:name="${'opt_' + entry.key}"
+										th:value="${v}" />
+								</div>
+							</div>
+
+							<select class="form-select" name="sortBy"
+								onchange="this.form.submit()">
+								<option value="relevance"
+									th:selected="${param.sortBy == 'relevance' or param.sortBy == null}">
+									Relevance</option>
+								<option value="newest" th:selected="${param.sortBy == 'newest'}">Newest</option>
+								<option value="bestseller"
+									th:selected="${param.sortBy == 'bestseller'}">Best
+									Selling</option>
+								<option value="priceAsc"
+									th:selected="${param.sortBy == 'priceAsc'}">Price: Low
+									to High</option>
+								<option value="priceDesc"
+									th:selected="${param.sortBy == 'priceDesc'}">Price:
+									High to Low</option>
+							</select>
+						</form>
+					</div>
+
+					<!-- No results -->
+					<div class="row" th:if="${#lists.isEmpty(results)}">
+						<div class="col-12 text-center">
+							<p class="fs-5">No products found.</p>
+						</div>
+					</div>
+
+					<!-- Results grid -->
+					<div class="row g-4" th:if="${!#lists.isEmpty(results)}">
+						<div class="col-6 col-md-4 col-lg-3" th:each="p : ${results}">
+							<div
+								class="product-card border rounded shadow-sm h-100 d-flex flex-column">
+								<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+									class="product-thumb"> <img
+									th:src="${#strings.isEmpty(p.image) ? '/images/no-image.png' : '/uploads/' + p.image}"
+									class="w-100" style="height: 200px; object-fit: contain;"
+									onerror="this.onerror=null;this.src='/images/no-image.png';" />
+								</a>
+
+								<div class="p-2 flex-grow-1">
+									<h6 class="text-truncate">
+										<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+											th:text="${p.productName}">Product</a>
+									</h6>
+
+									<div class="d-flex justify-content-between align-items-center">
+										<h6 class="text-danger mb-0"
+											th:text="${priceMap[p.productId] != null ? '₫' + #numbers.formatDecimal(priceMap[p.productId],0,'COMMA',0,'POINT') : '—'}">—</h6>
+										<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+											class="btn btn-sm btn-dark">View</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- ================= Pagination (keep filters) ================= -->
+					<div class="row mt-5" th:if="${!#lists.isEmpty(results)}">
+						<div class="col-12">
+							<nav aria-label="Page navigation">
+
+								<!-- Build query string to keep filters -->
+								<div
+									th:with="
+                                 qsMin=${param.minPrice != null ? '&minPrice=' + param.minPrice : ''},
+                                 qsMax=${param.maxPrice != null ? '&maxPrice=' + param.maxPrice : ''},
+                                 qsSort=${param.sortBy != null ? '&sortBy=' + param.sortBy : ''},
+                                 qsShop=${selectedShopFilter != null ? #strings.listJoin(selectedShopFilter.![ '&shopFilter=' + _ ], '') : ''},
+                                 qsCat=${selectedCategoryFilter != null ? #strings.listJoin(selectedCategoryFilter.![ '&categoryFilter=' + _ ], '') : ''},
+                                 qsOpt=${''}
+                            ">
+
+									<!-- NOTE: opt_* is harder to join generically in pure Thymeleaf.
+                                     Practical approach: pagination links keep shop/category/min/max/sort.
+                                     If you MUST keep opt_* too, easiest is JS (use current location.search).
+                                -->
+
+									<ul class="pagination justify-content-center">
+
+										<!-- Prev -->
+										<li class="page-item"
+											th:classappend="${page <= 1}? 'disabled'"><a
+											class="page-link"
+											th:href="@{/search(keyword=${keyword}, page=${page > 1 ? page-1 : 1}, size=${size})} + ${qsSort + qsMin + qsMax + qsShop + qsCat}">
+												<span class="ion-android-arrow-dropleft"></span>
+										</a></li>
+
+										<!-- Pages -->
+										<li class="page-item"
+											th:each="i : ${#numbers.sequence(1, totalPages)}"
+											th:classappend="${i == page}? 'active'"><a
+											class="page-link"
+											th:href="@{/search(keyword=${keyword}, page=${i}, size=${size})} + ${qsSort + qsMin + qsMax + qsShop + qsCat}"
+											th:text="${i}">1</a></li>
+
+										<!-- Next -->
+										<li class="page-item"
+											th:classappend="${page >= totalPages}? 'disabled'"><a
+											class="page-link"
+											th:href="@{/search(keyword=${keyword}, page=${page < totalPages ? page+1 : totalPages}, size=${size})} + ${qsSort + qsMin + qsMax + qsShop + qsCat}">
+												<span class="ion-android-arrow-dropright"></span>
+										</a></li>
+
+									</ul>
+								</div>
+
+								<!-- ✅ If you want pagination to keep ALL params including opt_* perfectly,
+                                 add this tiny JS to rewrite page links using current query string. -->
+								<script>
+                                (function () {
+                                    const links = document.querySelectorAll('.pagination a.page-link');
+                                    if (!links.length) return;
+
+                                    const url = new URL(window.location.href);
+                                    // remove page, keep others
+                                    links.forEach(a => {
+                                        try {
+                                            const target = new URL(a.href);
+                                            const p = target.searchParams.get("page");
+                                            if (!p) return;
+
+                                            // clone current query
+                                            const merged = new URL(window.location.origin + window.location.pathname);
+                                            url.searchParams.forEach((v, k) => merged.searchParams.append(k, v));
+                                            merged.searchParams.set("page", p);
+
+                                            a.href = merged.toString();
+                                        } catch (e) {}
+                                    });
+                                })();
+                            </script>
+
+							</nav>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

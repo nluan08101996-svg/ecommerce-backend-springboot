@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{admin/_layoutAdmin}">
+<head>
+<title layout:fragment="title">Create Flash Sale</title>
+</head>
+<body>
+	<div layout:fragment="content">
+		<div class="content-wrapper pt-3">
+			<div class="container-fluid">
+
+				<!-- Header -->
+				<div class="d-flex align-items-center justify-content-between mb-3">
+					<div>
+						<h3 class="mb-0">Create Flash Sale</h3>
+						<small class="text-muted">Marketing / Flash Sale / Create</small>
+					</div>
+					<div class="d-flex gap-2">
+						<a class="btn btn-light border" th:href="@{/seller/flashsale/}">←
+							Back to list</a>
+					</div>
+				</div>
+
+				<input type="hidden" id="sessionShopId" th:value="${session.shopId}">
+
+				<!-- Form card -->
+				<form id="admin" class="card-like" novalidate>
+					<!-- CSRF -->
+					<input type="hidden" th:if="${_csrf != null}" id="_csrf_param"
+						th:value="${_csrf.parameterName}"> <input type="hidden"
+						th:if="${_csrf != null}" id="_csrf_token"
+						th:value="${_csrf.token}">
+
+					<div class="row g-3">
+						<div class="col-12 col-lg-12">
+							<div class="card shadow-sm border-0">
+								<div class="card-header bg-white border-0 pb-0">
+									<div class="d-flex align-items-center justify-content-between">
+										<div>
+											<div class="fw-semibold">Basic Information</div>
+											<div class="text-muted small">Set the Flash Sale name
+												and time range, and verify the current shop.</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="card-body pt-3">
+									<!-- Shop (read-only from session) -->
+									<div class="mb-3">
+										<label class="form-label">Current Shop</label>
+										<div class="form-control bg-light">
+											<span class="me-2">ID:</span> <strong
+												th:text="${shopId != null ? shopId : 'N/A'}">N/A</strong> <span
+												class="mx-2">|</span> <span class="me-2">Name:</span> <strong
+												th:text="${shopName != null && !#strings.isEmpty(shopName) ? shopName : 'Platform'}">
+												Platform </strong>
+										</div>
+									</div>
+
+									<!-- Hidden for JS (autocomplete product search) -->
+									<input type="hidden" id="sessionShopId" th:value="${shopId}" />
+
+									<!-- Name -->
+									<div class="mb-3">
+										<div class="form-floating">
+											<input type="text" class="form-control" id="flashSaleName"
+												placeholder="Flash sale name"> <label
+												for="flashSaleName">Flash sale name *</label>
+										</div>
+										<div class="text-danger small d-none" id="errName">Please
+											enter the Flash Sale name.</div>
+									</div>
+
+									<!-- Time range -->
+									<div class="row g-3">
+										<div class="col-md-6">
+											<label class="form-label">Start date *</label> <input
+												type="datetime-local" class="form-control" id="startDate">
+											<div class="text-danger small d-none" id="errStart">Please
+												select a start time.</div>
+										</div>
+										<div class="col-md-6">
+											<label class="form-label">End date *</label> <input
+												type="datetime-local" class="form-control" id="endDate">
+											<div class="text-danger small d-none" id="errEnd">Please
+												select an end time.</div>
+										</div>
+										<div class="col-12">
+											<div class="text-danger small d-none" id="errRange">The
+												end time must be after the start time.</div>
+											<div class="form-text">Note: times follow your browser
+												timezone. The backend will parse ISO-8601.</div>
+										</div>
+									</div>
+
+									<!-- Note -->
+									<div class="mb-3 mt-3">
+										<div class="alert alert-info">You can create the Flash
+											Sale first, then assign products/configure details in the
+											next step.</div>
+									</div>
+
+									<div class="d-flex gap-2 justify-content-end mt-3">
+										<a class="btn btn-light border"
+											th:href="@{/seller/flashsale/}">Back</a>
+										<button class="btn btn-primary" type="button"
+											id="btnSubmitCreate">Save & Publish</button>
+									</div>
+
+									<div class="alert alert-danger mt-3 d-none" id="serverErrorBox"></div>
+									<div class="alert alert-success mt-3 d-none" id="serverOkBox"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+
+			</div>
+			<!-- /.container-fluid -->
+		</div>
+		<!-- /.content-wrapper -->
+	</div>
+
+	<!-- Progress Toast -->
+	<div id="progressBox" style="display: none">
+		<header>Processing…</header>
+		<div class="body">
+			<div class="bar">
+				<div id="progressBar" style="width: 0%"></div>
+			</div>
+			<div class="muted" id="progressText">Step 1/1</div>
+		</div>
+	</div>
+
+	<!-- Scripts -->
+	<div layout:fragment="scripts">
+		<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const btn        = document.getElementById('btnSubmitCreate');
+  const nameInput  = document.getElementById('flashSaleName');
+  const startInput = document.getElementById('startDate');
+  const endInput   = document.getElementById('endDate');
+
+  const errName  = document.getElementById('errName');
+  const errStart = document.getElementById('errStart');
+  const errEnd   = document.getElementById('errEnd');
+  const errRange = document.getElementById('errRange');
+
+  const progressBox  = document.getElementById('progressBox');
+  const progressBar  = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+
+  const serverErr = document.getElementById('serverErrorBox');
+  const serverOk  = document.getElementById('serverOkBox');
+
+  // Keep shopId behavior (not changing your logic)
+  const sessionShopId = document.getElementById('sessionShopId')?.value;
+
+  // ---------- Utils ----------
+  function showProgress(){
+    if(progressBox) progressBox.style.display='block';
+    if(progressBar) progressBar.style.width='25%';
+    if(progressText) progressText.textContent='Step 1/1';
+  }
+  function hideProgress(){
+    if(progressBar) progressBar.style.width='100%';
+    if(progressBox) setTimeout(()=>progressBox.style.display='none',300);
+  }
+  function setError(el,msgEl){ if(el&&msgEl){ el.classList.add('is-invalid'); msgEl.classList.remove('d-none'); } }
+  function clearError(el,msgEl){ if(el&&msgEl){ el.classList.remove('is-invalid'); msgEl.classList.add('d-none'); } }
+  function readCsrf(){
+    const p=document.getElementById('_csrf_param');
+    const t=document.getElementById('_csrf_token');
+    if(!p||!t) return null;
+    return {param:p.value, token:t.value};
+  }
+  function isoFromLocalDatetime(el){
+    const v=el?.value?.trim();
+    return v||null;
+  }
+
+  // ---------- Submit ----------
+  btn?.addEventListener('click', async function () {
+    serverErr?.classList.add('d-none');
+    serverOk?.classList.add('d-none');
+
+    const name = (nameInput?.value || '').trim();
+    if (!name) { setError(nameInput, errName); return; }
+    clearError(nameInput, errName);
+
+    const startVal = startInput?.value?.trim();
+    const endVal   = endInput?.value?.trim();
+    let hasError = false;
+
+    if (!startVal) { setError(startInput, errStart); hasError = true; } else { clearError(startInput, errStart); }
+    if (!endVal)   { setError(endInput,   errEnd);   hasError = true; } else { clearError(endInput,   errEnd); }
+
+    if (!hasError && startVal && endVal) {
+      const start = new Date(startVal.replace(' ', 'T'));
+      const end   = new Date(endVal.replace(' ', 'T'));
+      if (!(end > start)) { errRange?.classList.remove('d-none'); hasError = true; }
+      else { errRange?.classList.add('d-none'); }
+    } else {
+      errRange?.classList.add('d-none');
+    }
+    if (hasError) return;
+
+    const payload = {
+      name: name,
+      startDate: isoFromLocalDatetime(startInput),
+      endDate:   isoFromLocalDatetime(endInput)
+    };
+
+    const csrf = readCsrf();
+    const headers = { 'Content-Type': 'application/json' };
+    if (csrf) headers['X-CSRF-TOKEN'] = csrf.token;
+
+    try {
+      showProgress();
+      const res = await fetch('/seller/flashsale/create-json', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        if (serverErr) {
+          serverErr.textContent = data.message || 'Failed to create Flash Sale.';
+          serverErr.classList.remove('d-none');
+        }
+      } else {
+        if (serverOk) {
+          serverOk.innerHTML = 'Flash Sale created successfully! ID: <strong>' + (data.flashSaleId || '') + '</strong>';
+          serverOk.classList.remove('d-none');
+        }
+        setTimeout(() => (window.location.href = '/seller/flashsale/'), 800);
+      }
+    } catch (e) {
+      if (serverErr) {
+        serverErr.textContent = 'Server connection error: ' + e.message;
+        serverErr.classList.remove('d-none');
+      }
+    } finally {
+      hideProgress();
+    }
+  });
+});
+</script>
+	</div>
+</body>
+</html>

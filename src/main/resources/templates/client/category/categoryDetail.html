@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{client/client_layout/_layoutClient}">
+<head>
+<title layout:fragment="title"
+	th:text="${category != null} ? ${category.categoryName} : 'Category Detail'">Category
+	Detail</title>
+
+<style>
+/* ===== Tree styles (server-side catTree) ===== */
+.cat-tree {
+	list-style: none;
+	padding-left: 0;
+	margin: 0;
+}
+
+.cat-tree li {
+	margin: 6px 0;
+}
+
+.cat-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cat-toggle {
+	width: 28px;
+	height: 28px;
+	border: 1px solid #e5e7eb;
+	background: #fff;
+	border-radius: 6px;
+	line-height: 26px;
+	text-align: center;
+	cursor: pointer;
+	user-select: none;
+}
+
+.cat-toggle[disabled] {
+	opacity: .4;
+	cursor: not-allowed;
+}
+
+.cat-link {
+	text-decoration: none;
+	color: inherit;
+}
+
+.cat-children {
+	margin-left: 18px;
+	padding-left: 10px;
+	border-left: 1px dashed #e5e7eb;
+	display: none;
+}
+
+.cat-children.open {
+	display: block;
+}
+
+.cat-active>.cat-item .cat-link {
+	font-weight: 700;
+	color: #0d6efd;
+}
+
+.cat-count {
+	color: #64748b;
+	font-size: .9rem;
+}
+
+/* ===== Product image consistent height like index ===== */
+.product-thumb img {
+	width: 100%;
+	height: 220px;
+	object-fit: contain;
+	background: #fff;
+	display: block;
+}
+
+@media ( min-width : 992px) {
+	.product-thumb img {
+		height: 260px;
+	}
+}
+
+/* ===== List view layout ===== */
+.product-list-row {
+	border: 1px solid #eef0f3;
+	border-radius: 14px;
+	padding: 12px;
+	background: #fff;
+	box-shadow: 0 8px 18px rgba(15, 23, 42, .05);
+	height: 100%;
+}
+
+.product-list-row .thumb {
+	width: 180px;
+	flex: 0 0 180px;
+}
+
+.product-list-row .thumb img {
+	width: 100%;
+	height: 160px;
+	object-fit: contain;
+	background: #fff;
+	display: block;
+	border-radius: 10px;
+}
+
+@media ( max-width : 576px) {
+	.product-list-row {
+		flex-direction: column;
+	}
+	.product-list-row .thumb {
+		width: 100%;
+		flex: 0 0 auto;
+	}
+	.product-list-row .thumb img {
+		height: 200px;
+	}
+}
+</style>
+</head>
+
+<body>
+	<div layout:fragment="content">
+		<div class="shop-page-layout section-padding-bottom">
+			<div class="container">
+
+				<!-- ===== Breadcrumb ===== -->
+				<div class="row">
+					<div class="col-12">
+						<nav aria-label="breadcrumb" class="mb-3">
+							<ol class="breadcrumb">
+								<li class="breadcrumb-item"><a th:href="@{/home}">Home</a></li>
+
+								<th:block th:if="${breadcrumbChain != null}">
+									<li class="breadcrumb-item" th:each="c : ${breadcrumbChain}"
+										th:classappend="${c.categoryId} == ${categoryId} ? 'active'">
+										<a th:if="${c.categoryId} != ${categoryId}"
+										th:href="@{/client/category/{id}(id=${c.categoryId})}"
+										th:text="${c.categoryName}">Category</a> <span
+										th:if="${c.categoryId} == ${categoryId}"
+										th:text="${c.categoryName}">Current</span>
+									</li>
+								</th:block>
+
+								<th:block th:if="${breadcrumbChain == null}">
+									<li class="breadcrumb-item"><a
+										th:href="@{/client/category/{id}(id=${categoryId})}"
+										th:text="${category != null} ? ${category.categoryName} : 'Category'">Category</a>
+									</li>
+									<li class="breadcrumb-item active" aria-current="page">Listing</li>
+								</th:block>
+							</ol>
+						</nav>
+
+						<h2 class="mb-4"
+							th:text="${category != null} ? ${category.categoryName} : 'Category'">Category</h2>
+					</div>
+				</div>
+
+				<div class="row mb-n5">
+					<!-- ===== Main ===== -->
+					<div class="col-lg-9 mb-5">
+
+						<!-- ===== Top bar ===== -->
+						<div class="row align-items-center mb-4 g-3">
+							<div class="col-12 col-md-6">
+								<nav class="shop-grid-nav">
+									<ul class="nav nav-tabs align-items-center" id="myTab"
+										role="tablist">
+										<li class="nav-item" role="presentation"><a
+											class="nav-link grid active" id="grid-tab"
+											data-bs-toggle="tab" href="#grid" role="tab"
+											aria-selected="true"></a></li>
+										<li class="nav-item" role="presentation"><a
+											class="nav-link list" id="list-tab" data-bs-toggle="tab"
+											href="#list" role="tab" aria-selected="false"></a></li>
+										<li><span class="total-products text-capitalize ms-2"
+											th:text="${from != null and to != null and total != null}
+                                   ? 'Showing ' + ${from} + '–' + ${to} + ' of ' + ${total} + ' results'
+                                   : 'Showing 0 results'">Showing
+												0 results</span></li>
+									</ul>
+								</nav>
+							</div>
+
+							<div class="col-12 col-md-6">
+								<form
+									class="d-flex justify-content-md-end align-items-center gap-2"
+									method="get"
+									th:action="@{/client/category/{id}(id=${categoryId})}">
+									<input type="hidden" name="page" th:value="${page}" /> <input
+										type="hidden" name="size" th:value="${size}" /> <input
+										class="form-control" type="text" name="q"
+										placeholder="Search in category" th:value="${q}"
+										style="max-width: 220px;"> <span class="sort-by">Sort
+										by:</span> <select class="form-select" name="sort"
+										aria-label="Sort select" onchange="this.form.submit()"
+										style="max-width: 200px;">
+										<option th:value="${null}" th:selected="${sort == null}">Default
+											sorting</option>
+										<option value="latest" th:selected="${sort=='latest'}">Sort
+											by latest</option>
+										<option value="name_az" th:selected="${sort=='name_az'}">Sort
+											by name: A → Z</option>
+										<option value="price_low_high"
+											th:selected="${sort=='price_low_high'}">Sort by
+											price: low to high</option>
+										<option value="price_high_low"
+											th:selected="${sort=='price_high_low'}">Sort by
+											price: high to low</option>
+									</select>
+									<button class="btn btn-primary">Apply</button>
+								</form>
+							</div>
+						</div>
+
+						<!-- ===== Tab content ===== -->
+						<div class="tab-content" id="myTabContent">
+
+							<!-- ==== Grid ==== -->
+							<div class="tab-pane fade show active" id="grid" role="tabpanel"
+								aria-labelledby="grid-tab">
+								<div class="row grid-view mb-n5">
+
+									<div class="col-sm-6 col-md-4 mb-5" th:each="p : ${products}">
+										<div class="product-card h-100 d-flex flex-column"
+											th:with="
+											   fs=${flashSaleMap != null ? flashSaleMap[p.productId] : null},
+											   sale=${fs != null ? fs.salePrice : null},
+											   base=${fs != null ? fs.basePrice : null},
+											   percent=${(fs != null and fs.percern != null) ? fs.percern : ((base != null and sale != null) ? T(java.lang.Math).round((1 - (sale / base)) * 100) : null)},
+											   pPrice=${priceMap != null ? priceMap[p.productId] : null}
+											">
+											<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+												class="product-thumb"> <img th:if="${p.image}"
+												th:src="@{'/uploads/' + ${p.image}}"
+												th:alt="${p.productName}" loading="lazy"
+												onerror="this.onerror=null;this.src='/images/no-image.png';">
+												<img th:unless="${p.image}" th:src="@{/images/no-image.png}"
+												alt="no-image" loading="lazy">
+											</a>
+
+											<div class="product-content mt-3">
+												<h4 class="mb-2">
+													<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+														th:text="${p.productName}" class="product-title">Product
+														name</a>
+												</h4>
+
+												<div th:if="${fs != null}" class="mb-1">
+													<span class="badge bg-danger"> Flash Sale <span
+														th:if="${percent != null}"> -<span
+															th:text="${percent}">0</span>%
+													</span>
+													</span>
+
+													<div class="fs-countdown mt-1 small"
+														th:if="${fs.startDate != null and fs.endDate != null}"
+														th:attr="data-start=${#temporals.format(fs.startDate,'yyyy-MM-dd''T''HH:mm:ss')},
+															  data-end=${#temporals.format(fs.endDate,'yyyy-MM-dd''T''HH:mm:ss')}">
+														<span class="state fw-semibold text-danger">—</span> <span
+															class="clock ms-1 text-danger">--:--:--</span>
+													</div>
+												</div>
+
+												<div
+													class="product-group d-flex justify-content-between align-items-center">
+													<h5 class="product-price mb-0">
+														<span class="new-price" th:if="${pPrice != null}"
+															th:text="${#numbers.formatDecimal(pPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0
+															₫</span> <span class="new-price" th:unless="${pPrice != null}">Contact</span>
+
+														<del class="text-muted small ms-2"
+															th:if="${fs != null and base != null}"
+															th:text="${#numbers.formatDecimal(base, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0
+															₫</del>
+													</h5>
+
+													<a class="btn btn-sm btn-outline-primary"
+														th:href="@{/productdetails/{id}(id=${p.productId})}">View</a>
+												</div>
+											</div>
+
+											<ul class="actions actions-verticale mt-auto">
+												<li class="action whish-list"><button type="button">
+														<i class="ion-ios-heart-outline"></i>
+													</button></li>
+												<li class="action quick-view"><button type="button">
+														<i class="ion-ios-eye-outline"></i>
+													</button></li>
+												<li class="action compare"><button type="button">
+														<i class="ion-android-sync"></i>
+													</button></li>
+											</ul>
+										</div>
+									</div>
+
+									<div class="col-12" th:if="${#lists.isEmpty(products)}">
+										<div class="alert alert-info">No products found in this
+											category.</div>
+									</div>
+
+									<!-- Pagination -->
+									<div class="col-12 mt-3">
+										<nav aria-label="Page navigation">
+											<ul class="pagination justify-content-center"
+												th:with="tp=${totalPages != null ? totalPages : 1}, cur=${page != null ? page : 1}">
+												<li class="page-item"
+													th:classappend="${cur==1} ? 'disabled'"><a
+													class="page-link"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${cur > 1 ? cur - 1 : 1},
+															size=${size}, sort=${sort}, q=${q})}">
+														<span class="ion-android-arrow-dropleft"></span>
+												</a></li>
+
+												<li class="page-item"
+													th:each="pNo : ${#numbers.sequence(1, tp)}"
+													th:classappend="${pNo==cur} ? 'active'"><a
+													class="page-link" th:text="${pNo}"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${pNo},
+															size=${size}, sort=${sort}, q=${q})}">1</a>
+												</li>
+
+												<li class="page-item"
+													th:classappend="${cur==tp || tp==0} ? 'disabled'"><a
+													class="page-link"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${cur < tp ? cur + 1 : tp},
+															size=${size}, sort=${sort}, q=${q})}">
+														<span class="ion-android-arrow-dropright"></span>
+												</a></li>
+											</ul>
+										</nav>
+									</div>
+
+								</div>
+							</div>
+
+							<!-- ==== List ==== (FULL, giống kiểu list view, có flashsale/giá/countdown) -->
+							<div class="tab-pane fade" id="list" role="tabpanel"
+								aria-labelledby="list-tab">
+								<div class="row mb-n4">
+
+									<div class="col-12 mb-4" th:each="p : ${products}">
+										<div class="d-flex gap-3 product-list-row"
+											th:with="
+											   fs=${flashSaleMap != null ? flashSaleMap[p.productId] : null},
+											   sale=${fs != null ? fs.salePrice : null},
+											   base=${fs != null ? fs.basePrice : null},
+											   percent=${(fs != null and fs.percern != null) ? fs.percern : ((base != null and sale != null) ? T(java.lang.Math).round((1 - (sale / base)) * 100) : null)},
+											   pPrice=${priceMap != null ? priceMap[p.productId] : null}
+											">
+
+											<!-- Thumb -->
+											<a class="thumb"
+												th:href="@{/productdetails/{id}(id=${p.productId})}"> <img
+												th:src="${#strings.isEmpty(p.image) ? '/images/no-image.png' : '/uploads/' + p.image}"
+												alt="product" loading="lazy"
+												onerror="this.onerror=null;this.src='/images/no-image.png';" />
+											</a>
+
+											<!-- Content -->
+											<div class="flex-grow-1">
+												<div class="d-flex justify-content-between gap-2">
+													<div>
+														<h4 class="mb-1">
+															<a th:href="@{/productdetails/{id}(id=${p.productId})}"
+																class="product-title" th:text="${p.productName}">Product
+																name</a>
+														</h4>
+
+														<!-- Flash Sale badge + countdown -->
+														<div th:if="${fs != null}" class="mb-2">
+															<span class="badge bg-danger"> Flash Sale <span
+																th:if="${percent != null}"> -<span
+																	th:text="${percent}">0</span>%
+															</span>
+															</span>
+
+															<div class="fs-countdown mt-1 small"
+																th:if="${fs.startDate != null and fs.endDate != null}"
+																th:attr="data-start=${#temporals.format(fs.startDate,'yyyy-MM-dd''T''HH:mm:ss')},
+																	  data-end=${#temporals.format(fs.endDate,'yyyy-MM-dd''T''HH:mm:ss')}">
+																<span class="state fw-semibold text-danger">—</span> <span
+																	class="clock ms-1 text-danger">--:--:--</span>
+															</div>
+														</div>
+													</div>
+
+													<!-- Actions (right) -->
+													<div class="text-end">
+														<a class="btn btn-sm btn-outline-primary mb-2"
+															th:href="@{/productdetails/{id}(id=${p.productId})}">View</a>
+														<div class="d-flex justify-content-end gap-2">
+															<a class="btn btn-sm btn-light"
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																<i class="ion-ios-heart-outline"></i>
+															</a> <a class="btn btn-sm btn-light"
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																<i class="ion-ios-eye-outline"></i>
+															</a> <a class="btn btn-sm btn-light"
+																th:href="@{/productdetails/{id}(id=${p.productId})}">
+																<i class="ion-android-sync"></i>
+															</a>
+														</div>
+													</div>
+												</div>
+
+												<!-- Price row -->
+												<div
+													class="mt-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+													<div>
+														<span class="fw-semibold"
+															th:text="${pPrice != null ? '₫' + #numbers.formatDecimal(pPrice, 0, 'COMMA', 0, 'POINT') : 'Contact'}">—</span>
+
+														<del class="text-muted small ms-2"
+															th:if="${fs != null and base != null}"
+															th:text="${'₫' + #numbers.formatDecimal(base, 0, 'COMMA', 0, 'POINT')}">₫0</del>
+													</div>
+
+													<!-- Optional short desc if you have -->
+													<!-- <div class="text-muted small" th:text="${p.shortDescription}">...</div> -->
+												</div>
+											</div>
+
+										</div>
+									</div>
+
+									<div class="col-12" th:if="${#lists.isEmpty(products)}">
+										<div class="alert alert-info">No products found in this
+											category.</div>
+									</div>
+
+									<!-- Pagination (same links) -->
+									<div class="col-12 mt-1">
+										<nav aria-label="Page navigation">
+											<ul class="pagination justify-content-center"
+												th:with="tp=${totalPages != null ? totalPages : 1}, cur=${page != null ? page : 1}">
+												<li class="page-item"
+													th:classappend="${cur==1} ? 'disabled'"><a
+													class="page-link"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${cur > 1 ? cur - 1 : 1},
+															size=${size}, sort=${sort}, q=${q})}">
+														<span class="ion-android-arrow-dropleft"></span>
+												</a></li>
+
+												<li class="page-item"
+													th:each="pNo : ${#numbers.sequence(1, tp)}"
+													th:classappend="${pNo==cur} ? 'active'"><a
+													class="page-link" th:text="${pNo}"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${pNo}, size=${size}, sort=${sort}, q=${q})}">1</a>
+												</li>
+
+												<li class="page-item"
+													th:classappend="${cur==tp || tp==0} ? 'disabled'"><a
+													class="page-link"
+													th:href="@{/client/category/{id}(id=${categoryId},
+															page=${cur < tp ? cur + 1 : tp},
+															size=${size}, sort=${sort}, q=${q})}">
+														<span class="ion-android-arrow-dropright"></span>
+												</a></li>
+											</ul>
+										</nav>
+									</div>
+
+								</div>
+							</div>
+
+						</div>
+					</div>
+
+					<!-- ===== Sidebar ===== -->
+					<div class="col-lg-3 mb-5">
+						<aside class="aside">
+							<div class="sidebar-widget">
+								<h3 class="widget-title">Categories</h3>
+								<div id="catTreeWrap">
+									<th:block th:replace="~{::catList(${catTree}, ${categoryId})}"></th:block>
+								</div>
+							</div>
+
+							<div class="sidebar-widget">
+								<h3 class="widget-title">Price Filter</h3>
+								<div class="price-filter">
+									<div id="slider-range"></div>
+									<div class="price-slider-amount">
+										<span class="price-range">Price:</span> <input type="text"
+											id="amount" name="price" readonly
+											placeholder="Add Your Price" />
+									</div>
+								</div>
+							</div>
+
+							<div class="sidebar-widget" th:if="${guestLimit == true}">
+								<div class="alert alert-info mb-0">
+									You are viewing up to <span th:text="${guestMax}">9</span>
+									products. <a
+										th:href="@{/login(redirect='/client/category/' + ${categoryId})}"
+										class="fw-semibold">Login</a> to see more.
+								</div>
+							</div>
+
+						</aside>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- ===== Fragment render cây danh mục từ catTree (CatNode) ===== -->
+	<th:block th:fragment="catList(nodes, currentId)">
+		<ul class="cat-tree">
+			<li th:each="node : ${nodes}"
+				th:classappend="${node.category.categoryId} == ${currentId} ? 'cat-active'">
+				<div class="cat-item">
+					<button type="button" class="cat-toggle"
+						th:disabled="${#lists.isEmpty(node.children)}"
+						th:attr="data-target='kids-' + ${node.category.categoryId}"
+						th:text="${#lists.isEmpty(node.children)} ? '•' : '+'">+</button>
+
+					<a class="cat-link"
+						th:href="@{/client/category/{id}(id=${node.category.categoryId})}">
+						<span th:text="${node.category.categoryName}">Category</span> <span
+						class="cat-count">( <span
+							th:text="${
+								(categoryCounts != null and #maps.containsKey(categoryCounts, node.category.categoryId))
+									? categoryCounts[node.category.categoryId] : 0
+							}">0</span>)
+					</span>
+					</a>
+				</div>
+
+				<div class="cat-children"
+					th:id="${'kids-' + node.category.categoryId}">
+					<th:block th:if="${!#lists.isEmpty(node.children)}"
+						th:replace="~{::catList(${node.children}, ${currentId})}"></th:block>
+				</div>
+			</li>
+		</ul>
+	</th:block>
+
+	<div layout:fragment="scripts">
+		<script th:src="@{/client/script/productDetailScript.js}"></script>
+
+		<script>
+			(function() {
+				document.addEventListener('click', function(e) {
+					const btn = e.target.closest('.cat-toggle');
+					if (!btn || btn.disabled) return;
+
+					const id = btn.getAttribute('data-target');
+					if (!id) return;
+
+					const box = document.getElementById(id);
+					if (!box) return;
+
+					const isOpen = box.classList.toggle('open');
+					btn.textContent = isOpen ? '-' : '+';
+				});
+			})();
+		</script>
+
+		<script>
+			(function() {
+				const nodes = document.querySelectorAll('.fs-countdown');
+				if (!nodes.length) return;
+
+				const parseDT = (s) => s ? new Date(s) : null;
+
+				const fmtRemain = (ms) => {
+					if (ms < 0) ms = 0;
+					const sec = Math.floor(ms / 1000);
+					const d = Math.floor(sec / 86400);
+					const h = Math.floor((sec % 86400) / 3600);
+					const m = Math.floor((sec % 3600) / 60);
+					const s = sec % 60;
+					const pad = (n) => String(n).padStart(2, '0');
+					return (d > 0 ? (d + 'd ') : '') + [pad(h), pad(m), pad(s)].join(':');
+				};
+
+				const endUI = (root) => {
+					const state = root.querySelector('.state');
+					const clock = root.querySelector('.clock');
+					if (state) {
+						state.textContent = 'Ended';
+						state.classList.remove('text-danger');
+						state.classList.add('text-muted');
+					}
+					if (clock) {
+						clock.textContent = '';
+						clock.classList.remove('text-danger');
+					}
+					const badge = root.parentElement && root.parentElement.querySelector('.badge');
+					if (badge) {
+						badge.classList.remove('bg-danger','bg-warning');
+						badge.classList.add('bg-secondary');
+						badge.textContent = 'Ended';
+					}
+				};
+
+				const updateOne = (root) => {
+					const start = parseDT(root.getAttribute('data-start'));
+					const end   = parseDT(root.getAttribute('data-end'));
+					if (!start || !end) { endUI(root); return false; }
+
+					const now   = new Date();
+					const state = root.querySelector('.state');
+					const clock = root.querySelector('.clock');
+					const badge = root.parentElement && root.parentElement.querySelector('.badge');
+
+					if (now < start) {
+						if (state) state.textContent = 'Starts in:';
+						if (clock) clock.textContent = fmtRemain(start - now);
+						if (badge) { badge.classList.remove('bg-danger'); badge.classList.add('bg-warning'); }
+						return true;
+					} else if (now <= end) {
+						if (state) state.textContent = 'Ends in:';
+						if (clock) clock.textContent = fmtRemain(end - now);
+						if (badge) { badge.classList.remove('bg-warning'); badge.classList.add('bg-danger'); }
+						return true;
+					} else {
+						endUI(root);
+						return false;
+					}
+				};
+
+				const tickAll = () => {
+					let anyRunning = false;
+					nodes.forEach(n => { if (updateOne(n)) anyRunning = true; });
+					if (!anyRunning) clearInterval(timer);
+				};
+
+				const timer = setInterval(tickAll, 1000);
+				tickAll();
+			})();
+		</script>
+	</div>
+</body>
+</html>
